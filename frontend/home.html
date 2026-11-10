@@ -1,0 +1,4355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AepttasShield Enterprise DLP</title>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #070b1a;
+            color: #eef2ff;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 260px;
+            background: #0a1022;
+            border-right: 1px solid #1d2945;
+            padding: 18px 12px;
+            overflow-y: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 10px 20px;
+            border-bottom: 1px solid #1d2945;
+        }
+
+        .logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2563eb, #8b5cf6);
+            box-shadow: 0 8px 25px rgba(99, 72, 255, .3);
+        }
+
+        .brand-name {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .brand-sub {
+            color: #73819d;
+            font-size: 9px;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .section-title {
+            color: #52627f;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 22px 10px 7px;
+        }
+
+        .nav-item {
+            width: 100%;
+            padding: 10px 12px;
+            border: none;
+            background: transparent;
+            color: #8491ac;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            text-align: left;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover {
+            background: #111a31;
+            color: white;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg,
+                    rgba(37, 99, 235, .25),
+                    rgba(124, 58, 237, .20));
+            color: white;
+            box-shadow: inset 3px 0 #7c5cff;
+        }
+
+        .status-box {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            background: #101a31;
+            border: 1px solid #243250;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        .status-title {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status-text {
+            color: #647391;
+            font-size: 8px;
+            margin-top: 3px;
+        }
+
+        /* ================= MAIN ================= */
+
+        .main {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            border-bottom: 1px solid #1d2945;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            background: rgba(7, 11, 26, .85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .search {
+            width: 350px;
+            background: #0e162a;
+            border: 1px solid #202d49;
+            border-radius: 9px;
+            padding: 10px 13px;
+            color: #697894;
+            display: flex;
+            gap: 9px;
+            align-items: center;
+        }
+
+        .search input {
+            border: none;
+            outline: none;
+            background: transparent;
+            color: white;
+            width: 100%;
+            font-size: 11px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: #0e162a;
+            border: 1px solid #202d49;
+            color: #94a3bf;
+            border-radius: 9px;
+            padding: 9px;
+        }
+
+        .user {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2563eb, #8b5cf6);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .user-name {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .user-role {
+            font-size: 8px;
+            color: #697894;
+            margin-top: 3px;
+        }
+
+        /* ================= CONTENT ================= */
+
+        .content {
+            padding: 30px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 24px;
+        }
+
+        .overline {
+            color: #68789b;
+            font-size: 9px;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .page-title {
+            font-size: 26px;
+            margin-top: 5px;
+        }
+
+        .page-description {
+            color: #72809b;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 9px;
+        }
+
+        .btn {
+            border: 1px solid #263453;
+            background: #0e162a;
+            color: #9aa8c2;
+            border-radius: 8px;
+            padding: 10px 13px;
+            font-size: 10px;
+        }
+
+        .btn-primary {
+            border: none;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            box-shadow: 0 8px 25px rgba(86, 69, 230, .25);
+        }
+
+        /* ================= KPI ================= */
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #0e162b, #0b1326);
+            border: 1px solid #1d2945;
+            border-radius: 13px;
+        }
+
+        .kpi {
+            padding: 17px;
+        }
+
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .kpi-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: rgba(37, 99, 235, .12);
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .change {
+            font-size: 9px;
+            padding: 4px 7px;
+            border-radius: 5px;
+        }
+
+        .up {
+            color: #4ade80;
+            background: rgba(34, 197, 94, .08);
+        }
+
+        .down {
+            color: #fb7185;
+            background: rgba(239, 68, 68, .08);
+        }
+
+        .kpi-value {
+            font-size: 26px;
+            font-weight: 800;
+            margin-top: 15px;
+        }
+
+        .kpi-label {
+            color: #72809b;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .progress {
+            height: 3px;
+            background: #17213a;
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            width: 72%;
+            background: linear-gradient(90deg, #2563eb, #8b5cf6);
+        }
+
+        /* ================= CHARTS ================= */
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .panel {
+            padding: 17px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .panel-subtitle {
+            color: #687793;
+            font-size: 9px;
+            margin-top: 5px;
+        }
+
+        canvas {
+            margin-top: 15px;
+            max-height: 260px;
+        }
+
+        /* ================= EVENTS ================= */
+
+        .events {
+            padding: 17px;
+        }
+
+        .event {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #19243d;
+        }
+
+        .event:last-child {
+            border-bottom: none;
+        }
+
+        .event-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .red {
+            color: #fb7185;
+            background: rgba(239, 68, 68, .1);
+        }
+
+        .purple {
+            color: #c084fc;
+            background: rgba(168, 85, 247, .1);
+        }
+
+        .blue {
+            color: #60a5fa;
+            background: rgba(59, 130, 246, .1);
+        }
+
+        .orange {
+            color: #fb923c;
+            background: rgba(249, 115, 22, .1);
+        }
+
+        .event-info {
+            flex: 1;
+        }
+
+        .event-title {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .event-detail {
+            color: #687793;
+            font-size: 9px;
+            margin-top: 4px;
+        }
+
+        .badge {
+            font-size: 8px;
+            padding: 4px 7px;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+
+        .badge-high {
+            color: #fb7185;
+            background: rgba(239, 68, 68, .1);
+        }
+
+        .badge-medium {
+            color: #c084fc;
+            background: rgba(168, 85, 247, .1);
+        }
+
+        .badge-low {
+            color: #60a5fa;
+            background: rgba(59, 130, 246, .1);
+        }
+
+        .time {
+            color: #596780;
+            font-size: 9px;
+            width: 65px;
+            text-align: right;
+        }
+
+        /* ================= MODULE PREVIEW ================= */
+
+        .module {
+            padding: 50px;
+            min-height: 400px;
+            display: none;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .module.show {
+            display: flex;
+        }
+
+        .module-icon {
+            width: 85px;
+            height: 85px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            background: linear-gradient(135deg,
+                    rgba(37, 99, 235, .18),
+                    rgba(124, 58, 237, .2));
+            color: #9180ff;
+        }
+
+        .module h2 {
+            margin-top: 18px;
+        }
+
+        .module p {
+            color: #72809b;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        /* Module visibility */
+        .policies-module,
+        .compliance-module {
+            display: none;
+            animation: fadeIn .3s ease;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media(max-width:1100px) {
+            .kpis {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:750px) {
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: .25s;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .content {
+                padding: 20px 15px;
+            }
+
+            .search {
+                width: 250px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+            }
+
+            .actions {
+                display: none;
+            }
+        }
+
+        @media(max-width:550px) {
+
+            .kpis {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .search {
+                width: 180px;
+            }
+
+        }
+
+        /* ================= POLICIES MODULE STYLES ================= */
+
+        .policy-header-card {
+            background: linear-gradient(145deg, #0e162b, #0b1326);
+            border: 1px solid #1d2945;
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .policy-header-info h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #eef2ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .policy-header-info p {
+            color: #72809b;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .backend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #0b1224;
+            border: 1px solid #1f2f52;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+
+        .backend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64748b;
+            transition: all .2s;
+        }
+
+        .backend-dot.connected {
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        .backend-dot.disconnected {
+            background: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+        }
+
+        .policy-btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            border: 1px solid #28395f;
+            background: #0f1931;
+            color: #cbd5e1;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all .2s;
+        }
+
+        .btn-secondary:hover {
+            background: #172445;
+            border-color: #3b5288;
+            color: white;
+        }
+
+        .btn-primary-glow {
+            border: none;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            border-radius: 8px;
+            padding: 9px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 4px 18px rgba(99, 72, 255, 0.35);
+            transition: all .2s;
+        }
+
+        .btn-primary-glow:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(99, 72, 255, 0.5);
+        }
+
+        .policy-filter-bar {
+            background: #0d152a;
+            border: 1px solid #1c2a47;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-box {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: #070c1a;
+            border: 1px solid #1c2a47;
+            border-radius: 8px;
+            padding: 8px 12px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .search-input-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #e2e8f0;
+            font-size: 11px;
+            width: 100%;
+        }
+
+        .filter-selects {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            background: #070c1a;
+            border: 1px solid #1c2a47;
+            color: #94a3b8;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 11px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            border-color: #6366f1;
+            color: #f1f5f9;
+        }
+
+        .table-card {
+            background: linear-gradient(145deg, #0e162b, #0b1326);
+            border: 1px solid #1d2945;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .policy-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            text-align: left;
+        }
+
+        .policy-table th {
+            background: #0a1122;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 9px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #1d2945;
+            white-space: nowrap;
+        }
+
+        .policy-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #131c33;
+            color: #cbd5e1;
+            vertical-align: middle;
+        }
+
+        .policy-table tbody tr {
+            transition: background .15s;
+        }
+
+        .policy-table tbody tr:hover {
+            background: rgba(26, 38, 66, 0.45);
+        }
+
+        .rule-id-badge {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 10px;
+            font-weight: 700;
+            background: #0f1a35;
+            border: 1px solid #23355d;
+            color: #93c5fd;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .priority-pill {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #14203d;
+            border: 1px solid #283e70;
+            color: #93c5fd;
+            font-weight: 700;
+            font-size: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dataclass-badge {
+            font-size: 9px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dataclass-restricted {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .dataclass-confidential {
+            background: rgba(249, 115, 22, 0.15);
+            color: #fb923c;
+            border: 1px solid rgba(249, 115, 22, 0.35);
+        }
+
+        .dataclass-internal {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+        }
+
+        .dataclass-public {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+        }
+
+        .channel-tag {
+            font-size: 9px;
+            font-weight: 700;
+            background: #0f1931;
+            border: 1px solid #233457;
+            color: #94a3b8;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-badge {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            letter-spacing: .5px;
+        }
+
+        .action-block {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
+        }
+
+        .action-warn {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid #f59e0b;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+        }
+
+        .action-allow {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .status-active {
+            color: #4ade80;
+        }
+
+        .status-inactive {
+            color: #64748b;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .table-btn {
+            background: #0e182f;
+            border: 1px solid #213356;
+            color: #94a3b8;
+            border-radius: 6px;
+            padding: 6px 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .15s;
+            font-size: 10px;
+        }
+
+        .table-btn:hover {
+            background: #1c2c4f;
+            color: #fff;
+            border-color: #3e5b99;
+        }
+
+        .table-btn.delete-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border-color: #ef4444;
+        }
+
+        /* ================= MODAL STYLES ================= */
+        .modal-overlay {
+            display: none !important;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(5, 8, 18, 0.82);
+            backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all .2s ease;
+        }
+
+        .modal-overlay.open {
+            display: flex !important;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box {
+            background: linear-gradient(150deg, #0e172e, #090f20);
+            border: 1px solid #24355a;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 620px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(99, 102, 241, 0.15);
+            transform: scale(0.95);
+            transition: all .2s ease;
+        }
+
+        .modal-overlay.open .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-box.wide {
+            max-width: 820px;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #1a2745;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            padding: 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .modal-close:hover {
+            background: #14203d;
+            color: #fff;
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #1a2745;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background: rgba(7, 11, 24, 0.5);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .form-grid.full {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.col-span-2 {
+            grid-column: span 2;
+        }
+
+        .form-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #8fa0c0;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .form-control {
+            background: #080d1d;
+            border: 1px solid #1c2b4a;
+            border-radius: 8px;
+            color: #e2e8f0;
+            padding: 10px 12px;
+            font-size: 11px;
+            outline: none;
+            transition: border-color .15s;
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .form-control:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        textarea.form-control {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        /* Simulation Result Box */
+        .sim-result-card {
+            background: #080e20;
+            border: 1px solid #1d2d4f;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 18px;
+            display: none;
+        }
+
+        .sim-result-card.show {
+            display: block;
+            animation: fadeIn .3s ease;
+        }
+
+        /* Toast System */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 28px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: #0f1933;
+            border: 1px solid #23365c;
+            border-radius: 10px;
+            padding: 14px 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            color: #e2e8f0;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            pointer-events: auto;
+            animation: slideIn .25s ease;
+        }
+
+        .toast.success {
+            border-left: 4px solid #22c55e;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .toast.info {
+            border-left: 4px solid #3b82f6;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+
+            <div class="logo">
+                <i data-lucide="shield"></i>
+            </div>
+
+            <div>
+                <div class="brand-name">AepttasShield</div>
+                <div class="brand-sub">Enterprise DLP</div>
+            </div>
+
+        </div>
+
+        <div class="section-title">Security</div>
+
+        <button class="nav-item active" onclick="showDashboard(this)">
+            <i data-lucide="layout-dashboard"></i>
+            Dashboard
+        </button>
+
+        <div class="section-title">Protection</div>
+
+        <button class="nav-item" onclick="showModule(this,'Endpoints','monitor')">
+            <i data-lucide="monitor"></i>
+            Endpoints
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'GenAI / LLM Guard','brain-circuit')">
+            <i data-lucide="brain-circuit"></i>
+            GenAI / LLM Guard
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'Email DLP','mail')">
+            <i data-lucide="mail"></i>
+            Email DLP
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'USB & Removable Media','usb')">
+            <i data-lucide="usb"></i>
+            USB & Removable Media
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'Cloud / CASB','cloud')">
+            <i data-lucide="cloud"></i>
+            Cloud / CASB
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'Mobile / Android','smartphone')">
+            <i data-lucide="smartphone"></i>
+            Mobile / Android
+        </button>
+
+        <div class="section-title">Data Security</div>
+
+        <button class="nav-item" onclick="showModule(this,'Data Discovery','database')">
+            <i data-lucide="database"></i>
+            Data Discovery
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'Data Classification','scan-search')">
+            <i data-lucide="scan-search"></i>
+            Data Classification
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'Data Lineage','git-branch')">
+            <i data-lucide="git-branch"></i>
+            Data Lineage
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'OCR','file-key')">
+            <i data-lucide="file-key"></i>
+            OCR
+        </button>
+
+        <div class="section-title">Policy</div>
+
+        <button class="nav-item" onclick="showModule(this,'Policies','shield-check')">
+            <i data-lucide="shield-check"></i>
+            Policies
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'Compliance','lock-keyhole')">
+            <i data-lucide="lock-keyhole"></i>
+            Compliance
+        </button>
+
+        <div class="section-title">Incidents</div>
+
+        <button class="nav-item" onclick="showModule(this,'Incidents','alert-triangle')">
+            <i data-lucide="alert-triangle"></i>
+            Incidents
+        </button>
+
+        <div class="section-title">Intelligence</div>
+
+        <button class="nav-item" onclick="showModule(this,'UEBA','users')">
+            <i data-lucide="users"></i>
+            UEBA
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'Risk Analytics','activity')">
+            <i data-lucide="activity"></i>
+            Risk Analytics
+        </button>
+
+        <div class="section-title">Administration</div>
+
+        <button class="nav-item" onclick="showModule(this,'Integrations','network')">
+            <i data-lucide="network"></i>
+            Integrations
+        </button>
+
+        <button class="nav-item" onclick="showModule(this,'Settings','settings')">
+            <i data-lucide="settings"></i>
+            Settings
+        </button>
+
+        <div class="status-box">
+            <div class="status">
+                <span class="status-dot"></span>
+                <div>
+                    <div class="status-title">Agent Network</div>
+                    <div class="status-text">All systems operational</div>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="search">
+
+                <i data-lucide="search"></i>
+
+                <input type="text" placeholder="Search events, users, devices...">
+
+            </div>
+
+            <div class="top-actions">
+
+                <button class="icon-btn">
+                    <i data-lucide="help-circle"></i>
+                </button>
+
+                <button class="icon-btn">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="user">
+
+                    <div class="avatar">SD</div>
+
+                    <div>
+                        <div class="user-name">Administrator</div>
+                        <div class="user-role">Security Admin</div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <section class="content">
+
+            <div class="page-header">
+
+                <div>
+
+                    <div class="overline">
+                        SECURITY OPERATIONS
+                    </div>
+
+                    <h1 class="page-title" id="pageTitle">
+                        Security Dashboard
+                    </h1>
+
+                    <p class="page-description">
+                        Unified visibility and control across your enterprise data.
+                    </p>
+
+                </div>
+
+                <div class="actions">
+
+                    <button class="btn">
+                        Last 24 hours
+                    </button>
+
+                    <button class="btn btn-primary">
+                        <i data-lucide="activity"></i>
+                        Live Monitor
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= DASHBOARD ================= -->
+
+            <div id="dashboard">
+
+                <div class="kpis">
+
+                    <div class="card kpi">
+
+                        <div class="kpi-top">
+
+                            <div class="kpi-icon">
+                                <i data-lucide="shield-check"></i>
+                            </div>
+
+                            <span class="change up">
+                                +2.4%
+                            </span>
+
+                        </div>
+
+                        <div class="kpi-value">
+                            98.7%
+                        </div>
+
+                        <div class="kpi-label">
+                            Security Posture
+                        </div>
+
+                        <div class="progress">
+                            <span style="width:98%"></span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="card kpi">
+
+                        <div class="kpi-top">
+
+                            <div class="kpi-icon">
+                                <i data-lucide="monitor"></i>
+                            </div>
+
+                            <span class="change up">
+                                +36
+                            </span>
+
+                        </div>
+
+                        <div class="kpi-value">
+                            1,248
+                        </div>
+
+                        <div class="kpi-label">
+                            Protected Endpoints
+                        </div>
+
+                        <div class="progress">
+                            <span style="width:82%"></span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="card kpi">
+
+                        <div class="kpi-top">
+
+                            <div class="kpi-icon">
+                                <i data-lucide="alert-triangle"></i>
+                            </div>
+
+                            <span class="change up">
+                                -12.8%
+                            </span>
+
+                        </div>
+
+                        <div class="kpi-value">
+                            37
+                        </div>
+
+                        <div class="kpi-label">
+                            Active Incidents
+                        </div>
+
+                        <div class="progress">
+                            <span style="width:32%"></span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="card kpi">
+
+                        <div class="kpi-top">
+
+                            <div class="kpi-icon">
+                                <i data-lucide="bot"></i>
+                            </div>
+
+                            <span class="change down">
+                                +18.6%
+                            </span>
+
+                        </div>
+
+                        <div class="kpi-value">
+                            186
+                        </div>
+
+                        <div class="kpi-label">
+                            GenAI Blocks
+                        </div>
+
+                        <div class="progress">
+                            <span style="width:65%"></span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="two-column">
+
+                    <div class="card panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <div class="panel-title">
+                                    DLP Activity
+                                </div>
+
+                                <div class="panel-subtitle">
+                                    Policy violations and enforcement events
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <canvas id="activityChart"></canvas>
+
+                    </div>
+
+
+                    <div class="card panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <div class="panel-title">
+                                    Risk Distribution
+                                </div>
+
+                                <div class="panel-subtitle">
+                                    Current incident severity
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <canvas id="riskChart"></canvas>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card events">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <div class="panel-title">
+                                Recent Security Events
+                            </div>
+
+                            <div class="panel-subtitle">
+                                Real-time policy enforcement activity
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="event">
+
+                        <div class="event-icon red">
+                            <i data-lucide="brain-circuit"></i>
+                        </div>
+
+                        <div class="event-info">
+
+                            <div class="event-title">
+                                GenAI Data Leakage Prevented
+                            </div>
+
+                            <div class="event-detail">
+                                Sensitive customer records detected in AI prompt
+                            </div>
+
+                        </div>
+
+                        <span class="badge badge-high">
+                            HIGH
+                        </span>
+
+                        <span class="time">
+                            2 min ago
+                        </span>
+
+                    </div>
+
+
+                    <div class="event">
+
+                        <div class="event-icon purple">
+                            <i data-lucide="usb"></i>
+                        </div>
+
+                        <div class="event-info">
+
+                            <div class="event-title">
+                                Unauthorized USB Transfer
+                            </div>
+
+                            <div class="event-detail">
+                                Restricted files copied to removable media
+                            </div>
+
+                        </div>
+
+                        <span class="badge badge-medium">
+                            MEDIUM
+                        </span>
+
+                        <span class="time">
+                            5 min ago
+                        </span>
+
+                    </div>
+
+
+                    <div class="event">
+
+                        <div class="event-icon blue">
+                            <i data-lucide="cloud"></i>
+                        </div>
+
+                        <div class="event-info">
+
+                            <div class="event-title">
+                                Cloud Upload Monitored
+                            </div>
+
+                            <div class="event-detail">
+                                Confidential document uploaded to SaaS application
+                            </div>
+
+                        </div>
+
+                        <span class="badge badge-low">
+                            LOW
+                        </span>
+
+                        <span class="time">
+                            8 min ago
+                        </span>
+
+                    </div>
+
+
+                    <div class="event">
+
+                        <div class="event-icon orange">
+                            <i data-lucide="mail"></i>
+                        </div>
+
+                        <div class="event-info">
+
+                            <div class="event-title">
+                                Outbound Email Blocked
+                            </div>
+
+                            <div class="event-detail">
+                                PCI-DSS payment data detected in attachment
+                            </div>
+
+                        </div>
+
+                        <span class="badge badge-high">
+                            HIGH
+                        </span>
+
+                        <span class="time">
+                            11 min ago
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= MODULE ================= -->
+
+            <div id="module" class="card module">
+
+                <div>
+
+                    <div class="module-icon">
+                        <i id="moduleIcon" data-lucide="shield" style="width:42px;height:42px"></i>
+                    </div>
+
+                    <h2 id="moduleTitle">
+                        Module
+                    </h2>
+
+                    <p>
+                        This AepttasShield module is ready for backend API integration.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- ================= POLICIES MODULE ================= -->
+            <div id="policiesModule" class="policies-module">
+
+                <!-- Policy Header Card -->
+                <div class="policy-header-card">
+                    <div class="policy-header-info">
+                        <h2>
+                            <i data-lucide="shield-check" style="color:#7c5cff;width:22px;height:22px;"></i>
+                            Policy Management Engine
+                        </h2>
+                        <p>
+                            Configure, inspect, test, and deploy enterprise DLP inspection policies & enforcement
+                            channels.
+                        </p>
+                        <div class="backend-chip">
+                            <span id="backendDot" class="backend-dot"></span>
+                            <span id="backendStatusText">Connecting to API...</span>
+                            <button onclick="checkBackendHealth(true)"
+                                style="background:none;border:none;color:#60a5fa;cursor:pointer;display:inline-flex;align-items:center;margin-left:4px;"
+                                title="Retry Connection">
+                                <i data-lucide="refresh-cw" style="width:12px;height:12px;"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="policy-btn-group">
+                        <button class="btn-secondary" onclick="openAuditLogsModal()">
+                            <i data-lucide="file-text" style="width:14px;height:14px;"></i>
+                            Audit Trail
+                        </button>
+                        <button class="btn-secondary" onclick="openSimulatorModal()">
+                            <i data-lucide="play-circle" style="width:14px;height:14px;color:#a855f7;"></i>
+                            Policy Sandbox
+                        </button>
+                        <button class="btn-secondary" onclick="loadPolicies()">
+                            <i data-lucide="rotate-cw" style="width:14px;height:14px;"></i>
+                            Refresh
+                        </button>
+                        <button class="btn-primary-glow" onclick="openCreatePolicyModal()">
+                            <i data-lucide="plus-circle" style="width:15px;height:15px;"></i>
+                            Create Policy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Policy KPI Summary Cards -->
+                <div class="kpis">
+                    <div class="card kpi">
+                        <div class="kpi-top">
+                            <div class="kpi-icon">
+                                <i data-lucide="shield"></i>
+                            </div>
+                            <span class="change up">Total</span>
+                        </div>
+                        <div class="kpi-value" id="kpiTotalPolicies">0</div>
+                        <div class="kpi-label">Configured Policies</div>
+                        <div class="progress"><span style="width:100%"></span></div>
+                    </div>
+
+                    <div class="card kpi">
+                        <div class="kpi-top">
+                            <div class="kpi-icon" style="background:rgba(34,197,94,.12);color:#4ade80;">
+                                <i data-lucide="check-circle-2"></i>
+                            </div>
+                            <span class="change up">Enforcing</span>
+                        </div>
+                        <div class="kpi-value" id="kpiActivePolicies" style="color:#4ade80;">0</div>
+                        <div class="kpi-label">Active Policies</div>
+                        <div class="progress"><span id="kpiActiveBar" style="width:0%;background:#22c55e;"></span></div>
+                    </div>
+
+                    <div class="card kpi">
+                        <div class="kpi-top">
+                            <div class="kpi-icon" style="background:rgba(239,68,68,.12);color:#f87171;">
+                                <i data-lucide="alert-octagon"></i>
+                            </div>
+                            <span class="change down">High Priority</span>
+                        </div>
+                        <div class="kpi-value" id="kpiHighCritical" style="color:#f87171;">0</div>
+                        <div class="kpi-label">Critical & High Severity</div>
+                        <div class="progress"><span id="kpiHighBar" style="width:0%;background:#ef4444;"></span></div>
+                    </div>
+
+                    <div class="card kpi">
+                        <div class="kpi-top">
+                            <div class="kpi-icon" style="background:rgba(249,115,22,.12);color:#fb923c;">
+                                <i data-lucide="slash"></i>
+                            </div>
+                            <span class="change down">Hard Stop</span>
+                        </div>
+                        <div class="kpi-value" id="kpiBlockActions" style="color:#fb923c;">0</div>
+                        <div class="kpi-label">Block Actions</div>
+                        <div class="progress"><span id="kpiBlockBar" style="width:0%;background:#f97316;"></span></div>
+                    </div>
+                </div>
+
+                <!-- Filter & Search Toolbar -->
+                <div class="policy-filter-bar">
+                    <div class="search-input-box">
+                        <i data-lucide="search" style="color:#64748b;width:14px;height:14px;"></i>
+                        <input type="text" id="policySearchInput" placeholder="Filter by Rule ID, Name, Description..."
+                            oninput="applyPolicyFilters()">
+                    </div>
+
+                    <div class="filter-selects">
+                        <select id="policyChannelFilter" class="filter-select" onchange="applyPolicyFilters()">
+                            <option value="">All Channels</option>
+                            <option value="WEB">WEB</option>
+                            <option value="EMAIL">EMAIL</option>
+                            <option value="USB">USB</option>
+                            <option value="CLOUD">CLOUD</option>
+                        </select>
+
+                        <select id="policySeverityFilter" class="filter-select" onchange="applyPolicyFilters()">
+                            <option value="">All Severities</option>
+                            <option value="CRITICAL">CRITICAL</option>
+                            <option value="HIGH">HIGH</option>
+                            <option value="MEDIUM">MEDIUM</option>
+                            <option value="LOW">LOW</option>
+                        </select>
+
+                        <select id="policyActionFilter" class="filter-select" onchange="applyPolicyFilters()">
+                            <option value="">All Actions</option>
+                            <option value="BLOCK">BLOCK</option>
+                            <option value="WARN">WARN</option>
+                            <option value="ALLOW">ALLOW</option>
+                        </select>
+
+                        <select id="policyStatusFilter" class="filter-select" onchange="applyPolicyFilters()">
+                            <option value="">All Statuses</option>
+                            <option value="ACTIVE">ACTIVE</option>
+                            <option value="INACTIVE">INACTIVE</option>
+                        </select>
+
+                        <button class="btn-secondary" onclick="resetPolicyFilters()" title="Reset Filters"
+                            style="padding:8px 12px;">
+                            <i data-lucide="filter-x" style="width:13px;height:13px;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Policy Data Table Card -->
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table class="policy-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:60px;">Pri</th>
+                                    <th>Rule ID</th>
+                                    <th>Policy Name</th>
+                                    <th>Data Class</th>
+                                    <th>Channel</th>
+                                    <th>Severity</th>
+                                    <th>Action</th>
+                                    <th>Status</th>
+                                    <th style="text-align:right;">Operations</th>
+                                </tr>
+                            </thead>
+                            <tbody id="policiesTableBody">
+                                <tr>
+                                    <td colspan="9" style="text-align:center;padding:40px;color:#64748b;">
+                                        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+                                            <i data-lucide="loader"
+                                                style="width:24px;height:24px;animation:spin 1s linear infinite;"></i>
+                                            <span>Loading policies from backend API...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= COMPLIANCE MODULE ================= -->
+            <div id="complianceModule" class="compliance-module" style="display:none;">
+
+                <!-- Compliance Header Card -->
+                <div class="policy-header-card">
+                    <div class="policy-header-info">
+                        <h2>
+                            <i data-lucide="lock-keyhole" style="color:#7c5cff;width:22px;height:22px;"></i>
+                            Compliance Management & Governance
+                        </h2>
+                        <p>
+                            Manage compliance frameworks, controls, assessments, evidence, and audit history.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- a. Compliance Summary Section -->
+                <div id="complianceSummarySection" class="card panel" style="margin-bottom: 20px;">
+                    <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <div class="panel-title" style="display:flex;align-items:center;gap:8px;font-size:14px;">
+                                <i data-lucide="bar-chart-3" style="color:#7c5cff;width:18px;height:18px;"></i>
+                                Compliance Summary
+                            </div>
+                            <div class="panel-subtitle">Overview of overall compliance posture, framework coverage, and
+                                control status.</div>
+                        </div>
+                        <button class="btn-secondary" onclick="loadComplianceSummary()" title="Refresh Summary"
+                            style="padding:6px 12px;font-size:11px;display:flex;align-items:center;gap:6px;">
+                            <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
+                            Refresh
+                        </button>
+                    </div>
+                    <div id="complianceSummaryBody" style="margin-top:16px;">
+                        <div style="padding: 24px 0; text-align: center; color: #64748b; font-size: 11px;">
+                            <i data-lucide="pie-chart"
+                                style="width: 32px; height: 32px; margin-bottom: 8px; opacity: 0.5;"></i>
+                            <div>Compliance summary metrics will be loaded here.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- b. Frameworks & Controls Section -->
+                <div id="complianceFrameworksSection" class="card panel" style="margin-bottom: 20px;">
+                    <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <div class="panel-title" style="display:flex;align-items:center;gap:8px;font-size:14px;">
+                                <i data-lucide="shield-check" style="color:#3b82f6;width:18px;height:18px;"></i>
+                                Frameworks & Controls
+                            </div>
+                            <div class="panel-subtitle">Regulatory frameworks (GDPR, HIPAA, ISO 27001, etc.) and mapped
+                                security controls.</div>
+                        </div>
+                        <button class="btn-secondary" onclick="loadComplianceFrameworks()"
+                            title="Refresh Frameworks & Controls"
+                            style="padding:6px 12px;font-size:11px;display:flex;align-items:center;gap:6px;">
+                            <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
+                            Refresh
+                        </button>
+                    </div>
+                    <div id="complianceFrameworksBody" style="margin-top:16px;">
+                        <div style="padding: 24px 0; text-align: center; color: #64748b; font-size: 11px;">
+                            <i data-lucide="layers"
+                                style="width: 32px; height: 32px; margin-bottom: 8px; opacity: 0.5;"></i>
+                            <div>Regulatory frameworks and control definitions will be displayed here.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- c. Assessments Section -->
+                <div id="complianceAssessmentsSection" class="card panel" style="margin-bottom: 20px;">
+                    <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <div class="panel-title" style="display:flex;align-items:center;gap:8px;font-size:14px;">
+                                <i data-lucide="clipboard-check" style="color:#22c55e;width:18px;height:18px;"></i>
+                                Assessments
+                            </div>
+                            <div class="panel-subtitle">Control compliance assessments, audit evaluations, and
+                                compliance test results.</div>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <button class="btn-primary" onclick="openComplianceAssessmentModal()"
+                                style="padding:6px 12px;font-size:11px;display:flex;align-items:center;gap:6px;">
+                                <i data-lucide="plus" style="width:13px;height:13px;"></i>
+                                New Assessment
+                            </button>
+                            <button class="btn-secondary" onclick="loadComplianceAssessments()"
+                                title="Refresh Assessments"
+                                style="padding:6px 12px;font-size:11px;display:flex;align-items:center;gap:6px;">
+                                <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div id="complianceAssessmentsBody" style="margin-top:16px;">
+                        <div style="padding: 24px 0; text-align: center; color: #64748b; font-size: 11px;">
+                            <i data-lucide="check-square"
+                                style="width: 32px; height: 32px; margin-bottom: 8px; opacity: 0.5;"></i>
+                            <div>Compliance assessments and control evaluations will be listed here.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- d. Evidence Section -->
+                <div id="complianceEvidenceSection" class="card panel" style="margin-bottom: 20px;">
+                    <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <div class="panel-title" style="display:flex;align-items:center;gap:8px;font-size:14px;">
+                                <i data-lucide="file-badge" style="color:#a855f7;width:18px;height:18px;"></i>
+                                Evidence & Artifacts
+                            </div>
+                            <div class="panel-subtitle">Audit evidence artifacts, policy logs, manual verifications, and
+                                compliance proof.</div>
+                        </div>
+                        <button class="btn-secondary" onclick="loadComplianceEvidence()" title="Refresh Evidence"
+                            style="padding:6px 12px;font-size:11px;display:flex;align-items:center;gap:6px;">
+                            <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
+                            Refresh
+                        </button>
+                    </div>
+                    <div id="complianceEvidenceBody" style="margin-top:16px;">
+                        <div style="padding: 24px 0; text-align: center; color: #64748b; font-size: 11px;">
+                            <i data-lucide="folder-check"
+                                style="width: 32px; height: 32px; margin-bottom: 8px; opacity: 0.5;"></i>
+                            <div>Collected evidence documents and audit logs will be rendered here.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- e. Audit History Section -->
+                <div id="complianceAuditHistorySection" class="card panel" style="margin-bottom: 20px;">
+                    <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <div class="panel-title" style="display:flex;align-items:center;gap:8px;font-size:14px;">
+                                <i data-lucide="history" style="color:#f97316;width:18px;height:18px;"></i>
+                                Audit History
+                            </div>
+                            <div class="panel-subtitle">Review historical compliance audits, change logs, and governance
+                                activity history.</div>
+                        </div>
+                        <button class="btn-secondary" onclick="loadComplianceAuditHistory()"
+                            title="Refresh Audit History"
+                            style="padding:6px 12px;font-size:11px;display:flex;align-items:center;gap:6px;">
+                            <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
+                            Refresh
+                        </button>
+                    </div>
+                    <div id="complianceAuditHistoryBody" style="margin-top:16px;">
+                        <div style="padding: 24px 0; text-align: center; color: #64748b; font-size: 11px;">
+                            <i data-lucide="scroll-text"
+                                style="width: 32px; height: 32px; margin-bottom: 8px; opacity: 0.5;"></i>
+                            <div>Compliance audit trails and historic log events will be recorded here.</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= MODALS ================= -->
+            <!-- Compliance Assessment Modal -->
+            <div id="complianceAssessmentModal" class="modal-overlay">
+                <div class="modal-box">
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <i data-lucide="clipboard-check" style="color:#22c55e;width:18px;height:18px;"></i>
+                            <span>New Compliance Assessment</span>
+                        </div>
+                        <button type="button" class="modal-close" onclick="closeModal('complianceAssessmentModal')">
+                            <i data-lucide="x" style="width:18px;height:18px;"></i>
+                        </button>
+                    </div>
+
+                    <form id="complianceAssessmentForm" onsubmit="submitComplianceAssessment(event)">
+                        <div class="modal-body">
+                            <div id="complianceAssessmentFeedback"
+                                style="display:none;margin-bottom:12px;padding:10px;border-radius:8px;font-size:12px;">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="assessmentControlId">
+                                    Control ID *
+                                </label>
+                                <input type="number" id="assessmentControlId" class="form-control" min="1" required
+                                    placeholder="Enter an existing control ID">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="assessmentAssessedBy">
+                                    Assessed By *
+                                </label>
+                                <input type="text" id="assessmentAssessedBy" class="form-control" required
+                                    placeholder="Your assessor name">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="assessmentResult">
+                                    Result *
+                                </label>
+                                <select id="assessmentResult" class="form-control" required>
+                                    <option value="NOT_ASSESSED">Not assessed</option>
+                                    <option value="PASS">Pass</option>
+                                    <option value="FAIL">Fail</option>
+                                    <option value="PARTIAL">Partial</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="assessmentScore">
+                                    Score (%)
+                                </label>
+                                <input type="number" id="assessmentScore" class="form-control" min="0" max="100"
+                                    placeholder="Optional, 0–100">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="assessmentNextReview">
+                                    Next Review Date
+                                </label>
+                                <input type="date" id="assessmentNextReview" class="form-control">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="assessmentNotes">
+                                    Notes
+                                </label>
+                                <textarea id="assessmentNotes" class="form-control" rows="3"
+                                    placeholder="Assessment findings or observations"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn-secondary"
+                                onclick="closeModal('complianceAssessmentModal')">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn-primary">
+                                Save Assessment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <!-- End Compliance Assessment Modal -->
+            <!-- 1. Create / Edit Policy Modal -->
+            <div id="policyModal" class="modal-overlay">
+                <div class="modal-box">
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <i id="policyModalIcon" data-lucide="shield-plus"
+                                style="color:#7c5cff;width:18px;height:18px;"></i>
+                            <span id="policyModalTitle">Create Policy Rule</span>
+                        </div>
+                        <button class="modal-close" onclick="closeModal('policyModal')">
+                            <i data-lucide="x" style="width:18px;height:18px;"></i>
+                        </button>
+                    </div>
+
+                    <form id="policyForm" onsubmit="handlePolicyFormSubmit(event)">
+                        <div class="modal-body">
+                            <div id="policyValidationFeedback"
+                                style="display:none;margin-bottom:16px;padding:10px 14px;border-radius:8px;font-size:11px;">
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label" for="formRuleId">Rule ID *</label>
+                                    <input type="text" id="formRuleId" class="form-control"
+                                        placeholder="e.g. POL-WEB-001" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="formPriority">Priority * (1 = Highest)</label>
+                                    <input type="number" id="formPriority" class="form-control" min="1" value="10"
+                                        required>
+                                </div>
+
+                                <div class="form-group col-span-2">
+                                    <label class="form-label" for="formPolicyName">Policy Name *</label>
+                                    <input type="text" id="formPolicyName" class="form-control"
+                                        placeholder="e.g. Prevent Source Code Uploads to Cloud" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="formDataClass">Data Classification *</label>
+                                    <select id="formDataClass" class="form-control" required>
+                                        <option value="Restricted">Restricted (Sensitive IP, Keys)</option>
+                                        <option value="Confidential">Confidential (Customer PII, Financial)</option>
+                                        <option value="Internal">Internal (Company Internal Docs)</option>
+                                        <option value="Public">Public (Unrestricted)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="formChannel">Channel *</label>
+                                    <select id="formChannel" class="form-control" required>
+                                        <option value="WEB">WEB (Browser, Uploads)</option>
+                                        <option value="EMAIL">EMAIL (Outbound SMTP)</option>
+                                        <option value="USB">USB (Removable Storage)</option>
+                                        <option value="CLOUD">CLOUD (SaaS / CASB)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="formSeverity">Severity *</label>
+                                    <select id="formSeverity" class="form-control" required>
+                                        <option value="CRITICAL">CRITICAL</option>
+                                        <option value="HIGH">HIGH</option>
+                                        <option value="MEDIUM">MEDIUM</option>
+                                        <option value="LOW">LOW</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="formAction">Enforcement Action *</label>
+                                    <select id="formAction" class="form-control" required>
+                                        <option value="BLOCK">BLOCK (Terminate Activity)</option>
+                                        <option value="WARN">WARN (Prompt User & Log)</option>
+                                        <option value="ALLOW">ALLOW (Permit & Monitor)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="formStatus">Policy Status</label>
+                                    <select id="formStatus" class="form-control">
+                                        <option value="ACTIVE">ACTIVE</option>
+                                        <option value="INACTIVE">INACTIVE</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group col-span-2">
+                                    <label class="form-label" for="formDescription">Description</label>
+                                    <textarea id="formDescription" class="form-control"
+                                        placeholder="Provide operational context or regulatory compliance note (e.g. GDPR, HIPAA, PCI-DSS)..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn-secondary" onclick="validateCurrentPolicySchema()">
+                                <i data-lucide="check-square" style="width:13px;height:13px;"></i>
+                                Validate Schema
+                            </button>
+                            <button type="button" class="btn-secondary" onclick="closeModal('policyModal')">
+                                Cancel
+                            </button>
+                            <button type="submit" id="savePolicyBtn" class="btn-primary-glow">
+                                <i data-lucide="save" style="width:14px;height:14px;"></i>
+                                Save Policy
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 2. Policy Simulator & Test Sandbox Modal -->
+            <div id="simulatorModal" class="modal-overlay">
+                <div class="modal-box wide">
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <i data-lucide="play-circle" style="color:#a855f7;width:20px;height:20px;"></i>
+                            <span>Policy Engine Simulator & Test Sandbox</span>
+                        </div>
+                        <button class="modal-close" onclick="closeModal('simulatorModal')">
+                            <i data-lucide="x" style="width:18px;height:18px;"></i>
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p style="color:#72809b;font-size:11px;margin-bottom:18px;">
+                            Test real-time activity evaluation, run non-destructive dry-run simulations, or assert
+                            policy test verdicts.
+                        </p>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Data Classification</label>
+                                <select id="simDataClass" class="form-control">
+                                    <option value="Confidential">Confidential</option>
+                                    <option value="Restricted">Restricted</option>
+                                    <option value="Internal">Internal</option>
+                                    <option value="Public">Public</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Channel</label>
+                                <select id="simChannel" class="form-control">
+                                    <option value="WEB">WEB</option>
+                                    <option value="EMAIL">EMAIL</option>
+                                    <option value="USB">USB</option>
+                                    <option value="CLOUD">CLOUD</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Destination</label>
+                                <input type="text" id="simDestination" class="form-control"
+                                    placeholder="e.g. drive.google.com, usb://cruzer, external@gmail.com"
+                                    value="drive.google.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Expected Decision (For automated test)</label>
+                                <select id="simExpectedDecision" class="form-control">
+                                    <option value="BLOCK">BLOCK</option>
+                                    <option value="WARN">WARN</option>
+                                    <option value="ALLOW">ALLOW</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Simulation Action Buttons -->
+                        <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">
+                            <button type="button" class="btn-secondary" onclick="runSimulationEngine('simulate')">
+                                <i data-lucide="eye" style="width:14px;height:14px;color:#60a5fa;"></i>
+                                Simulate Dry-Run (/simulate)
+                            </button>
+                            <button type="button" class="btn-secondary" onclick="runSimulationEngine('evaluate')">
+                                <i data-lucide="activity" style="width:14px;height:14px;color:#a855f7;"></i>
+                                Evaluate & Log (/evaluate)
+                            </button>
+                            <button type="button" class="btn-primary-glow" onclick="runSimulationEngine('test')">
+                                <i data-lucide="check-check" style="width:14px;height:14px;"></i>
+                                Run Automated Test (/test-policy)
+                            </button>
+                        </div>
+
+                        <!-- Simulation Result Card -->
+                        <div id="simResultCard" class="sim-result-card">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                                <span
+                                    style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Engine
+                                    Output</span>
+                                <span id="simResultBadge" class="action-badge">UNKNOWN</span>
+                            </div>
+                            <div id="simResultContent" style="font-size:12px;color:#cbd5e1;line-height:1.6;"></div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="closeModal('simulatorModal')">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Policy Versions & Rollback Modal -->
+            <div id="versionsModal" class="modal-overlay">
+                <div class="modal-box wide">
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <i data-lucide="history" style="color:#60a5fa;width:18px;height:18px;"></i>
+                            <span>Policy Version History & Rollback</span>
+                            <span id="versionsRuleIdBadge" class="rule-id-badge" style="margin-left:8px;">POL-000</span>
+                        </div>
+                        <button class="modal-close" onclick="closeModal('versionsModal')">
+                            <i data-lucide="x" style="width:18px;height:18px;"></i>
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                            <p style="color:#72809b;font-size:11px;">
+                                Review revision history, approve drafts with ADMIN role, deploy to enforcement agents,
+                                or rollback.
+                            </p>
+                            <button class="btn-secondary" onclick="createVersionSnapshot()">
+                                <i data-lucide="git-commit" style="width:13px;height:13px;color:#4ade80;"></i>
+                                Create New Version Draft
+                            </button>
+                        </div>
+
+                        <div class="table-card" style="margin-bottom:0;">
+                            <table class="policy-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ver #</th>
+                                        <th>Status</th>
+                                        <th>Created By</th>
+                                        <th>Created At</th>
+                                        <th>Definition Summary</th>
+                                        <th style="text-align:right;">Lifecycle Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="versionsTableBody">
+                                    <tr>
+                                        <td colspan="6" style="text-align:center;padding:25px;color:#64748b;">Loading
+                                            versions...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="closeModal('versionsModal')">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Policy Exceptions Modal -->
+            <div id="exceptionsModal" class="modal-overlay">
+                <div class="modal-box">
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <i data-lucide="shield-alert" style="color:#fb923c;width:18px;height:18px;"></i>
+                            <span>Policy Destination Exceptions</span>
+                            <span id="exceptionsRuleIdBadge" class="rule-id-badge"
+                                style="margin-left:8px;">POL-000</span>
+                        </div>
+                        <button class="modal-close" onclick="closeModal('exceptionsModal')">
+                            <i data-lucide="x" style="width:18px;height:18px;"></i>
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        <!-- Add Exception Form -->
+                        <form id="addExceptionForm" onsubmit="handleAddExceptionSubmit(event)"
+                            style="background:#070d1c;border:1px solid #1a2745;padding:14px;border-radius:10px;margin-bottom:18px;">
+                            <div
+                                style="font-size:11px;font-weight:700;color:#cbd5e1;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+                                <i data-lucide="plus-circle" style="width:13px;height:13px;color:#4ade80;"></i>
+                                Add Destination Exemption
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Exception Type</label>
+                                    <select id="exceptionType" class="form-control">
+                                        <option value="DESTINATION">DESTINATION</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Exception Value *</label>
+                                    <input type="text" id="exceptionValue" class="form-control"
+                                        placeholder="e.g. partner-approved.com" required>
+                                </div>
+                                <div class="form-group col-span-2">
+                                    <label class="form-label">Description / Business Reason</label>
+                                    <input type="text" id="exceptionDesc" class="form-control"
+                                        placeholder="e.g. Legitimate corporate file transfer destination">
+                                </div>
+                            </div>
+                            <div style="margin-top:12px;text-align:right;">
+                                <button type="submit" class="btn-secondary"
+                                    style="background:#132242;border-color:#2a3f6f;">
+                                    <i data-lucide="plus" style="width:12px;height:12px;"></i>
+                                    Save Exception
+                                </button>
+                            </div>
+                        </form>
+
+                        <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">
+                            Configured Exceptions for this Rule:
+                        </div>
+                        <div class="table-card" style="margin-bottom:0;">
+                            <table class="policy-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Type</th>
+                                        <th>Value</th>
+                                        <th>Description</th>
+                                        <th style="text-align:right;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exceptionsTableBody">
+                                    <tr>
+                                        <td colspan="5" style="text-align:center;padding:25px;color:#64748b;">Loading
+                                            exceptions...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="closeModal('exceptionsModal')">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Audit Trail Modal -->
+            <div id="auditLogsModal" class="modal-overlay">
+                <div class="modal-box wide">
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <i data-lucide="file-text" style="color:#7c5cff;width:18px;height:18px;"></i>
+                            <span>Policy Engine Enforcement Audit Trail</span>
+                        </div>
+                        <button class="modal-close" onclick="closeModal('auditLogsModal')">
+                            <i data-lucide="x" style="width:18px;height:18px;"></i>
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="table-card" style="margin-bottom:0;">
+                            <table class="policy-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Actor</th>
+                                        <th>Rule ID</th>
+                                        <th>Outcome</th>
+                                        <th>Channel</th>
+                                        <th>Data Class</th>
+                                        <th>Destination</th>
+                                        <th>Explanation</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditLogsTableBody">
+                                    <tr>
+                                        <td colspan="8" style="text-align:center;padding:25px;color:#64748b;">Loading
+                                            audit records...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="closeModal('auditLogsModal')">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toast Container -->
+            <div id="toastContainer" class="toast-container"></div>
+
+        </section>
+
+    </main>
+
+
+    <script>
+
+        lucide.createIcons();
+
+
+        /* ================= ACTIVITY CHART ================= */
+
+        new Chart(
+            document.getElementById("activityChart"),
+            {
+                type: "line",
+
+                data: {
+                    labels: [
+                        "00:00",
+                        "04:00",
+                        "08:00",
+                        "12:00",
+                        "16:00",
+                        "20:00",
+                        "24:00"
+                    ],
+
+                    datasets: [{
+                        data: [24, 18, 43, 58, 47, 72, 61],
+                        borderColor: "#7c5cff",
+                        backgroundColor: "rgba(124,92,255,.15)",
+                        fill: true,
+                        tension: .4,
+                        borderWidth: 3,
+                        pointRadius: 0
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: "#62708c",
+                                font: {
+                                    size: 9
+                                }
+                            }
+                        },
+
+                        y: {
+                            grid: {
+                                color: "rgba(80,100,140,.08)"
+                            },
+                            ticks: {
+                                color: "#62708c",
+                                font: {
+                                    size: 9
+                                }
+                            }
+                        }
+
+                    }
+                }
+            }
+        );
+
+
+        /* ================= RISK CHART ================= */
+
+        new Chart(
+            document.getElementById("riskChart"),
+            {
+                type: "doughnut",
+
+                data: {
+
+                    labels: [
+                        "Critical",
+                        "High",
+                        "Medium",
+                        "Low"
+                    ],
+
+                    datasets: [{
+                        data: [
+                            8,
+                            29,
+                            71,
+                            129
+                        ],
+
+                        backgroundColor: [
+                            "#ef4444",
+                            "#f97316",
+                            "#a855f7",
+                            "#3b82f6"
+                        ],
+
+                        borderWidth: 0
+                    }]
+                },
+
+                options: {
+
+                    cutout: "68%",
+
+                    plugins: {
+
+                        legend: {
+                            position: "bottom",
+
+                            labels: {
+                                color: "#8997b2",
+                                font: {
+                                    size: 9
+                                },
+                                padding: 15
+                            }
+                        }
+
+                    }
+                }
+            }
+        );
+
+
+        /* ================= NAVIGATION ================= */
+
+        function clearActive() {
+
+            document
+                .querySelectorAll(".nav-item")
+                .forEach(item => item.classList.remove("active"));
+
+        }
+
+
+        function showDashboard(button) {
+
+            clearActive();
+
+            button.classList.add("active");
+
+            document.getElementById("dashboard").style.display = "block";
+
+            document.getElementById("module").classList.remove("show");
+
+            const polModule = document.getElementById("policiesModule");
+            if (polModule) polModule.style.display = "none";
+
+            const compModule = document.getElementById("complianceModule");
+            if (compModule) compModule.style.display = "none";
+
+            document.getElementById("pageTitle").innerText =
+                "Security Dashboard";
+
+        }
+
+
+        function showModule(button, name, icon) {
+            clearActive();
+            button.classList.add("active");
+
+            const dashboard = document.getElementById("dashboard");
+            const genModule = document.getElementById("module");
+            const polModule = document.getElementById("policiesModule");
+            const compModule = document.getElementById("complianceModule");
+
+            // Hide every main view first
+            if (dashboard) dashboard.style.display = "none";
+
+            if (genModule) {
+                genModule.classList.remove("show");
+                genModule.style.display = "none";
+            }
+
+            if (polModule) polModule.style.display = "none";
+            if (compModule) compModule.style.display = "none";
+
+            // Show only the selected view
+            if (name === "Policies") {
+                if (polModule) polModule.style.display = "block";
+
+                document.getElementById("pageTitle").innerText =
+                    "DLP Policies & Enforcement Engine";
+
+                checkBackendHealth();
+                loadPolicies();
+
+            } else if (name === "Compliance") {
+                if (compModule) compModule.style.display = "block";
+
+                document.getElementById("pageTitle").innerText =
+                    "Compliance Management & Governance";
+
+                checkBackendHealth();
+                loadComplianceSummary();
+                loadComplianceFrameworks();
+                loadComplianceAssessments();
+                loadComplianceEvidence();
+                loadComplianceAuditHistory();
+
+            } else {
+                if (genModule) {
+                    genModule.style.display = "";
+                    genModule.classList.add("show");
+
+                    document.getElementById("moduleTitle").innerText = name;
+                    document.getElementById("moduleIcon")
+                        .setAttribute("data-lucide", icon);
+                }
+
+                document.getElementById("pageTitle").innerText = name;
+            }
+
+            lucide.createIcons();
+        }
+
+        /* ========================================================= */
+        /* ============= BACKEND API INTEGRATION LAYER ============= */
+        /* ========================================================= */
+
+        const API_BASE = (window.location.protocol.startsWith('http') && window.location.port === '8000')
+            ? window.location.origin
+            : 'http://127.0.0.1:8000';
+
+        let allPolicies = [];
+        let currentEditingRuleId = null;
+        let currentActiveRuleId = null;
+
+        // Generic Fetch Wrapper
+        async function apiRequest(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    const errMsg = data.message || data.detail || (data.errors ? data.errors.join(', ') : `HTTP error ${response.status}`);
+                    throw new Error(errMsg);
+                }
+
+                return data;
+            } catch (err) {
+                console.error(`[AepttasShield API] Request failed: ${endpoint}`, err);
+                throw err;
+            }
+        }
+
+        // Check Backend Engine Health
+        async function checkBackendHealth(notify = false) {
+            const dot = document.getElementById("backendDot");
+            const text = document.getElementById("backendStatusText");
+            if (!dot || !text) return;
+
+            dot.className = "backend-dot";
+            text.innerText = "Connecting...";
+
+            try {
+                const res = await apiRequest("/db-test");
+                dot.className = "backend-dot connected";
+                text.innerText = "Engine Connected (PostgreSQL OK)";
+                if (notify) showToast("Connected to AepttasShield Policy Engine at " + API_BASE, "success");
+                return true;
+            } catch (err) {
+                try {
+                    const rootRes = await apiRequest("/");
+                    dot.className = "backend-dot connected";
+                    text.innerText = "Engine Online (FastAPI OK)";
+                    if (notify) showToast("Engine API Online at " + API_BASE, "info");
+                    return true;
+                } catch (e2) {
+                    dot.className = "backend-dot disconnected";
+                    text.innerText = "Engine Offline (API unreachable)";
+                    if (notify) showToast("Cannot reach FastAPI at " + API_BASE + ". Please ensure main.py is running.", "error");
+                    return false;
+                }
+            }
+        }
+
+        // Load Policies from GET /policies
+        async function loadPolicies() {
+            const tbody = document.getElementById("policiesTableBody");
+            if (!tbody) return;
+
+            tbody.innerHTML = `
+        <tr>
+            <td colspan="9" style="text-align:center;padding:35px;color:#64748b;">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+                    <i data-lucide="loader" style="width:24px;height:24px;animation:spin 1s linear infinite;"></i>
+                    <span>Loading policies from backend...</span>
+                </div>
+            </td>
+        </tr>
+    `;
+            lucide.createIcons();
+
+            try {
+                const data = await apiRequest("/policies");
+                allPolicies = data.policies || [];
+                updatePolicyKpis(allPolicies);
+                applyPolicyFilters();
+            } catch (err) {
+                tbody.innerHTML = `
+            <tr>
+                <td colspan="9" style="text-align:center;padding:35px;color:#ef4444;">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+                        <i data-lucide="alert-triangle" style="width:26px;height:26px;"></i>
+                        <span style="font-weight:700;">Failed to load policies</span>
+                        <span style="font-size:10px;color:#94a3b8;max-width:400px;">${err.message || 'Make sure FastAPI backend is running on http://127.0.0.1:8000 and PostgreSQL is accessible.'}</span>
+                        <button class="btn-secondary" onclick="loadPolicies()" style="margin-top:6px;">
+                            <i data-lucide="refresh-cw" style="width:12px;height:12px;"></i> Try Again
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+                lucide.createIcons();
+            }
+        }
+
+        // Update KPI Metric Cards
+        function updatePolicyKpis(policies) {
+            const total = policies.length;
+            const active = policies.filter(p => p.status === 'ACTIVE').length;
+            const highCrit = policies.filter(p => p.severity === 'CRITICAL' || p.severity === 'HIGH').length;
+            const blocks = policies.filter(p => p.action === 'BLOCK').length;
+
+            document.getElementById("kpiTotalPolicies").innerText = total;
+            document.getElementById("kpiActivePolicies").innerText = active;
+            document.getElementById("kpiHighCritical").innerText = highCrit;
+            document.getElementById("kpiBlockActions").innerText = blocks;
+
+            if (total > 0) {
+                document.getElementById("kpiActiveBar").style.width = Math.round((active / total) * 100) + "%";
+                document.getElementById("kpiHighBar").style.width = Math.round((highCrit / total) * 100) + "%";
+                document.getElementById("kpiBlockBar").style.width = Math.round((blocks / total) * 100) + "%";
+            }
+        }
+
+        // Filter and Render Table
+        function applyPolicyFilters() {
+            const search = (document.getElementById("policySearchInput").value || "").trim().toLowerCase();
+            const channel = document.getElementById("policyChannelFilter").value;
+            const severity = document.getElementById("policySeverityFilter").value;
+            const action = document.getElementById("policyActionFilter").value;
+            const status = document.getElementById("policyStatusFilter").value;
+
+            const filtered = allPolicies.filter(p => {
+                const matchesSearch = !search ||
+                    (p.rule_id && p.rule_id.toLowerCase().includes(search)) ||
+                    (p.policy_name && p.policy_name.toLowerCase().includes(search)) ||
+                    (p.description && p.description.toLowerCase().includes(search));
+
+                const matchesChannel = !channel || p.channel === channel;
+                const matchesSeverity = !severity || p.severity === severity;
+                const matchesAction = !action || p.action === action;
+                const matchesStatus = !status || p.status === status;
+
+                return matchesSearch && matchesChannel && matchesSeverity && matchesAction && matchesStatus;
+            });
+
+            renderPoliciesTable(filtered);
+        }
+
+        function resetPolicyFilters() {
+            document.getElementById("policySearchInput").value = "";
+            document.getElementById("policyChannelFilter").value = "";
+            document.getElementById("policySeverityFilter").value = "";
+            document.getElementById("policyActionFilter").value = "";
+            document.getElementById("policyStatusFilter").value = "";
+            applyPolicyFilters();
+        }
+
+        // Render Policy Rows
+        function renderPoliciesTable(policies) {
+            const tbody = document.getElementById("policiesTableBody");
+            if (!tbody) return;
+
+            if (!policies || policies.length === 0) {
+                tbody.innerHTML = `
+            <tr>
+                <td colspan="9" style="text-align:center;padding:40px;color:#64748b;">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+                        <i data-lucide="shield-off" style="width:28px;height:28px;color:#475569;"></i>
+                        <span>No policy rules match your search or filter criteria.</span>
+                        <button class="btn-secondary" onclick="openCreatePolicyModal()" style="margin-top:6px;">
+                            <i data-lucide="plus" style="width:12px;height:12px;"></i> Create New Policy
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+                lucide.createIcons();
+                return;
+            }
+
+            const channelIcons = {
+                WEB: 'globe',
+                EMAIL: 'mail',
+                USB: 'usb',
+                CLOUD: 'cloud'
+            };
+
+            let html = '';
+            policies.forEach(p => {
+                const dataClassClass = 'dataclass-' + (p.data_class || 'internal').toLowerCase();
+                const actionClass = 'action-' + (p.action || 'allow').toLowerCase();
+                const iconName = channelIcons[p.channel] || 'shield';
+                const isActive = p.status === 'ACTIVE';
+
+                html += `
+            <tr>
+                <td>
+                    <span class="priority-pill">${p.priority || 1}</span>
+                </td>
+                <td>
+                    <span class="rule-id-badge">${p.rule_id}</span>
+                </td>
+                <td>
+                    <div style="font-weight:700;color:#f1f5f9;font-size:11px;">${escapeHtml(p.policy_name)}</div>
+                    <div style="color:#64748b;font-size:9px;margin-top:2px;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        ${escapeHtml(p.description || 'No description provided')}
+                    </div>
+                </td>
+                <td>
+                    <span class="dataclass-badge ${dataClassClass}">
+                        <i data-lucide="tag" style="width:10px;height:10px;"></i>
+                        ${p.data_class}
+                    </span>
+                </td>
+                <td>
+                    <span class="channel-tag">
+                        <i data-lucide="${iconName}" style="width:11px;height:11px;"></i>
+                        ${p.channel}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-${(p.severity || 'low').toLowerCase()}">
+                        ${p.severity}
+                    </span>
+                </td>
+                <td>
+                    <span class="action-badge ${actionClass}">
+                        ${p.action}
+                    </span>
+                </td>
+                <td>
+                    <span class="status-indicator ${isActive ? 'status-active' : 'status-inactive'}">
+                        <span class="status-dot" style="background:${isActive ? '#22c55e' : '#64748b'};box-shadow:${isActive ? '0 0 8px #22c55e' : 'none'};"></span>
+                        ${p.status}
+                    </span>
+                </td>
+                <td style="text-align:right;">
+                    <div class="table-actions" style="justify-content:flex-end;">
+                        <button class="table-btn" onclick="openEditPolicyModal('${p.rule_id}')" title="Edit Policy Definition">
+                            <i data-lucide="edit-3" style="width:12px;height:12px;"></i>
+                        </button>
+                        <button class="table-btn" onclick="openVersionsModal('${p.rule_id}')" title="Revision History & Rollback">
+                            <i data-lucide="history" style="width:12px;height:12px;color:#60a5fa;"></i>
+                        </button>
+                        <button class="table-btn" onclick="openExceptionsModal('${p.rule_id}')" title="Manage Destination Exclusions">
+                            <i data-lucide="shield-alert" style="width:12px;height:12px;color:#fb923c;"></i>
+                        </button>
+                        <button class="table-btn delete-btn" onclick="deletePolicyRule('${p.rule_id}')" title="Delete Policy">
+                            <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+            });
+
+            tbody.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        // Modal Open / Close Helpers
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add("open");
+                lucide.createIcons();
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove("open");
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener("click", function (e) {
+            if (e.target.classList && e.target.classList.contains("modal-overlay")) {
+                e.target.classList.remove("open");
+            }
+        });
+
+        // CREATE / EDIT POLICY
+        function openCreatePolicyModal() {
+            currentEditingRuleId = null;
+            document.getElementById("policyModalTitle").innerText = "Create Policy Rule";
+            document.getElementById("policyModalIcon").setAttribute("data-lucide", "shield-plus");
+            document.getElementById("policyForm").reset();
+            document.getElementById("formRuleId").disabled = false;
+            document.getElementById("formPriority").value = (allPolicies.length + 1) * 10;
+            document.getElementById("formStatus").value = "ACTIVE";
+            document.getElementById("policyValidationFeedback").style.display = "none";
+            openModal("policyModal");
+        }
+
+        function openEditPolicyModal(ruleId) {
+            const policy = allPolicies.find(p => p.rule_id === ruleId);
+            if (!policy) return;
+
+            currentEditingRuleId = ruleId;
+            document.getElementById("policyModalTitle").innerText = `Edit Policy [${ruleId}]`;
+            document.getElementById("policyModalIcon").setAttribute("data-lucide", "edit-3");
+
+            document.getElementById("formRuleId").value = policy.rule_id;
+            document.getElementById("formRuleId").disabled = true;
+            document.getElementById("formPolicyName").value = policy.policy_name;
+            document.getElementById("formDataClass").value = policy.data_class;
+            document.getElementById("formChannel").value = policy.channel;
+            document.getElementById("formSeverity").value = policy.severity;
+            document.getElementById("formPriority").value = policy.priority;
+            document.getElementById("formAction").value = policy.action;
+            document.getElementById("formStatus").value = policy.status || "ACTIVE";
+            document.getElementById("formDescription").value = policy.description || "";
+
+            document.getElementById("policyValidationFeedback").style.display = "none";
+            openModal("policyModal");
+        }
+
+        // Validate Policy Schema via POST /validate-policy
+        async function validateCurrentPolicySchema() {
+            const feedback = document.getElementById("policyValidationFeedback");
+            const payload = {
+                rule_id: document.getElementById("formRuleId").value.trim(),
+                data_class: document.getElementById("formDataClass").value,
+                channel: document.getElementById("formChannel").value,
+                severity: document.getElementById("formSeverity").value,
+                priority: parseInt(document.getElementById("formPriority").value, 10) || 1,
+                action: document.getElementById("formAction").value
+            };
+
+            try {
+                const res = await apiRequest("/validate-policy", {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+
+                feedback.style.display = "block";
+                if (res.valid) {
+                    feedback.style.background = "rgba(34, 197, 94, 0.15)";
+                    feedback.style.border = "1px solid rgba(34, 197, 94, 0.4)";
+                    feedback.style.color = "#4ade80";
+                    feedback.innerHTML = `<i data-lucide="check" style="width:13px;height:13px;display:inline-block;vertical-align:middle;margin-right:4px;"></i> ${res.message || 'Policy schema is valid and ready to save.'}`;
+                } else {
+                    feedback.style.background = "rgba(239, 68, 68, 0.15)";
+                    feedback.style.border = "1px solid rgba(239, 68, 68, 0.4)";
+                    feedback.style.color = "#f87171";
+                    feedback.innerHTML = `<strong>Schema Validation Errors:</strong><br>${(res.errors || []).join('<br>')}`;
+                }
+                lucide.createIcons();
+            } catch (err) {
+                feedback.style.display = "block";
+                feedback.style.background = "rgba(239, 68, 68, 0.15)";
+                feedback.style.color = "#f87171";
+                feedback.innerText = "Validation call failed: " + err.message;
+            }
+        }
+
+        // Save Policy Submit Handler (POST /policies or PUT /policies/{rule_id})
+        async function handlePolicyFormSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById("savePolicyBtn");
+            btn.disabled = true;
+            btn.innerText = "Saving...";
+
+            const payload = {
+                rule_id: document.getElementById("formRuleId").value.trim(),
+                policy_name: document.getElementById("formPolicyName").value.trim(),
+                data_class: document.getElementById("formDataClass").value,
+                channel: document.getElementById("formChannel").value,
+                severity: document.getElementById("formSeverity").value,
+                priority: parseInt(document.getElementById("formPriority").value, 10) || 1,
+                action: document.getElementById("formAction").value,
+                status: document.getElementById("formStatus").value,
+                description: document.getElementById("formDescription").value.trim()
+            };
+
+            try {
+                if (currentEditingRuleId) {
+                    // Update existing policy
+                    await apiRequest(`/policies/${encodeURIComponent(currentEditingRuleId)}`, {
+                        method: 'PUT',
+                        body: JSON.stringify(payload)
+                    });
+                    showToast(`Policy ${payload.rule_id} updated successfully`, "success");
+                } else {
+                    // Create new policy
+                    await apiRequest("/policies", {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    showToast(`Policy ${payload.rule_id} created successfully`, "success");
+                }
+
+                closeModal("policyModal");
+                await loadPolicies();
+            } catch (err) {
+                showToast("Error saving policy: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="save" style="width:14px;height:14px;"></i> Save Policy`;
+                lucide.createIcons();
+            }
+        }
+
+        // Delete Policy (DELETE /policies/{rule_id})
+        async function deletePolicyRule(ruleId) {
+            if (!confirm(`Are you sure you want to delete policy ${ruleId}? This will remove all associated conditions, versions, and exceptions.`)) {
+                return;
+            }
+
+            try {
+                await apiRequest(`/policies/${encodeURIComponent(ruleId)}`, {
+                    method: 'DELETE'
+                });
+                showToast(`Policy ${ruleId} deleted`, "info");
+                await loadPolicies();
+            } catch (err) {
+                showToast("Failed to delete policy: " + err.message, "error");
+            }
+        }
+
+        // SIMULATOR & TEST SANDBOX
+        function openSimulatorModal() {
+            document.getElementById("simResultCard").classList.remove("show");
+            openModal("simulatorModal");
+        }
+
+        async function runSimulationEngine(mode) {
+            const dataClass = document.getElementById("simDataClass").value;
+            const channel = document.getElementById("simChannel").value;
+            const destination = document.getElementById("simDestination").value.trim();
+            const expected = document.getElementById("simExpectedDecision").value;
+
+            const card = document.getElementById("simResultCard");
+            const badge = document.getElementById("simResultBadge");
+            const content = document.getElementById("simResultContent");
+
+            if (!destination) {
+                showToast("Please enter a destination to test", "error");
+                return;
+            }
+
+            content.innerHTML = `<div style="color:#94a3b8;"><i data-lucide="loader" style="width:14px;height:14px;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px;"></i> Evaluating activity with engine...</div>`;
+            card.classList.add("show");
+            lucide.createIcons();
+
+            try {
+                let res;
+                if (mode === 'simulate') {
+                    const query = new URLSearchParams({ data_class: dataClass, channel, destination });
+                    res = await apiRequest(`/simulate?${query.toString()}`, { method: 'POST' });
+
+                    const dec = res.would_decision || "ALLOW";
+                    badge.className = `action-badge action-${dec.toLowerCase()}`;
+                    badge.innerText = `SIMULATED: ${dec}`;
+
+                    content.innerHTML = `
+                <div><strong>Simulation Verdict:</strong> <span style="color:#e2e8f0;">Would ${dec} activity</span></div>
+                ${res.rule_id ? `<div><strong>Matching Rule:</strong> <span class="rule-id-badge">${res.rule_id}</span> - ${escapeHtml(res.policy_name || '')}</div>` : ''}
+                ${res.severity ? `<div><strong>Severity:</strong> <span class="badge badge-${res.severity.toLowerCase()}">${res.severity}</span> | Priority: ${res.priority}</div>` : ''}
+                <div style="margin-top:6px;color:#94a3b8;font-size:11px;"><em>${escapeHtml(res.message || '')}</em></div>
+            `;
+                } else if (mode === 'evaluate') {
+                    const query = new URLSearchParams({ data_class: dataClass, channel, destination });
+                    res = await apiRequest(`/evaluate?${query.toString()}`, { method: 'POST' });
+
+                    const dec = res.decision || "ALLOW";
+                    badge.className = `action-badge action-${dec.toLowerCase()}`;
+                    badge.innerText = `ENFORCED: ${dec}`;
+
+                    content.innerHTML = `
+                <div><strong>Evaluation Outcome:</strong> <span style="font-weight:700;">${dec}</span> (Recorded to Audit Trail)</div>
+                ${res.rule_id ? `<div><strong>Triggered Rule:</strong> <span class="rule-id-badge">${res.rule_id}</span> - ${escapeHtml(res.policy_name || '')}</div>` : ''}
+                ${res.severity ? `<div><strong>Severity:</strong> <span class="badge badge-${res.severity.toLowerCase()}">${res.severity}</span></div>` : ''}
+                <div style="margin-top:6px;color:#cbd5e1;">Reason: ${escapeHtml(res.reason || 'Evaluated against active policies')}</div>
+            `;
+                } else if (mode === 'test') {
+                    const query = new URLSearchParams({ data_class: dataClass, channel, destination, expected_decision: expected });
+                    res = await apiRequest(`/test-policy?${query.toString()}`, { method: 'POST' });
+
+                    const isPass = res.test_result === "PASS";
+                    badge.className = `action-badge ${isPass ? 'action-allow' : 'action-block'}`;
+                    badge.innerText = `VERDICT: ${res.test_result}`;
+
+                    content.innerHTML = `
+                <div style="font-size:13px;font-weight:800;color:${isPass ? '#4ade80' : '#f87171'};">
+                    ${isPass ? '✓ TEST PASSED' : '✗ TEST FAILED'}
+                </div>
+                <div>Expected Decision: <strong>${res.expected_decision}</strong></div>
+                <div>Actual Decision: <strong>${res.actual_decision}</strong></div>
+                ${res.rule_id ? `<div>Matched Rule: <span class="rule-id-badge">${res.rule_id}</span></div>` : ''}
+            `;
+                }
+                lucide.createIcons();
+            } catch (err) {
+                badge.className = "action-badge action-block";
+                badge.innerText = "ERROR";
+                content.innerHTML = `<span style="color:#f87171;">Engine simulation failed: ${err.message}</span>`;
+            }
+        }
+
+        // POLICY VERSIONS & ROLLBACK
+        async function openVersionsModal(ruleId) {
+            currentActiveRuleId = ruleId;
+            document.getElementById("versionsRuleIdBadge").innerText = ruleId;
+            openModal("versionsModal");
+            await loadVersionsList(ruleId);
+        }
+
+        async function loadVersionsList(ruleId) {
+            const tbody = document.getElementById("versionsTableBody");
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:25px;color:#64748b;"><i data-lucide="loader" style="width:16px;height:16px;animation:spin 1s linear infinite;"></i> Loading versions...</td></tr>`;
+            lucide.createIcons();
+
+            try {
+                const data = await apiRequest(`/policies/${encodeURIComponent(ruleId)}/versions`);
+                const versions = data.versions || [];
+
+                if (versions.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:#64748b;">No versions recorded yet for rule ${ruleId}. Click "Create New Version Draft" to create a revision snapshot.</td></tr>`;
+                    return;
+                }
+
+                let html = '';
+                versions.forEach(v => {
+                    const isApproved = v.status === 'APPROVED';
+                    const isDeployed = v.status === 'DEPLOYED';
+                    const isDraft = v.status === 'DRAFT';
+
+                    let statusColor = '#64748b';
+                    if (isApproved) statusColor = '#60a5fa';
+                    if (isDeployed) statusColor = '#4ade80';
+                    if (isDraft) statusColor = '#f59e0b';
+
+                    let summary = '';
+                    try {
+                        const def = typeof v.policy_definition === 'string' ? JSON.parse(v.policy_definition) : v.policy_definition;
+                        if (def) {
+                            summary = `${def.data_class || ''} • ${def.channel || ''} • ${def.action || ''}`;
+                        }
+                    } catch (e) {
+                        summary = 'Snapshot JSON';
+                    }
+
+                    html += `
+                <tr>
+                    <td><strong>v${v.version_number}</strong></td>
+                    <td>
+                        <span style="font-size:9px;font-weight:700;color:${statusColor};background:rgba(255,255,255,.05);padding:3px 8px;border-radius:4px;border:1px solid ${statusColor}40;">
+                            ${v.status}
+                        </span>
+                    </td>
+                    <td>${escapeHtml(v.created_by || 'ADMIN')}</td>
+                    <td style="color:#64748b;font-size:10px;">${v.created_at ? new Date(v.created_at).toLocaleString() : 'N/A'}</td>
+                    <td style="font-size:10px;color:#94a3b8;">${escapeHtml(summary)}</td>
+                    <td style="text-align:right;">
+                        <div class="table-actions" style="justify-content:flex-end;">
+                            ${isDraft ? `
+                                <button class="table-btn" onclick="approveVersion('${ruleId}', ${v.version_number})" title="Approve Version as ADMIN">
+                                    <i data-lucide="check" style="width:11px;height:11px;color:#4ade80;"></i> Approve
+                                </button>
+                            ` : ''}
+                            ${isApproved ? `
+                                <button class="table-btn" onclick="deployPolicy('${ruleId}')" title="Deploy Approved Version">
+                                    <i data-lucide="upload-cloud" style="width:11px;height:11px;color:#60a5fa;"></i> Deploy
+                                </button>
+                            ` : ''}
+                            <button class="table-btn" onclick="rollbackToVersion('${ruleId}', ${v.version_number})" title="Rollback Policy to Version ${v.version_number}">
+                                <i data-lucide="rotate-ccw" style="width:11px;height:11px;color:#f97316;"></i> Rollback
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+                });
+
+                tbody.innerHTML = html;
+                lucide.createIcons();
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:25px;color:#f87171;">Failed to load versions: ${err.message}</td></tr>`;
+            }
+        }
+
+        async function createVersionSnapshot() {
+            if (!currentActiveRuleId) return;
+            const policy = allPolicies.find(p => p.rule_id === currentActiveRuleId);
+            if (!policy) {
+                showToast("Policy not found in cache", "error");
+                return;
+            }
+
+            try {
+                await apiRequest(`/policies/${encodeURIComponent(currentActiveRuleId)}/versions`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        policy_definition: {
+                            policy_name: policy.policy_name,
+                            data_class: policy.data_class,
+                            channel: policy.channel,
+                            severity: policy.severity,
+                            priority: policy.priority,
+                            action: policy.action
+                        },
+                        created_by: 'ADMIN'
+                    })
+                });
+                showToast(`Created version draft for ${currentActiveRuleId}`, "success");
+                await loadVersionsList(currentActiveRuleId);
+            } catch (err) {
+                showToast("Failed to create version: " + err.message, "error");
+            }
+        }
+
+        async function approveVersion(ruleId, versionNumber) {
+            try {
+                await apiRequest(`/policies/${encodeURIComponent(ruleId)}/versions/${versionNumber}/approve?role=ADMIN`, {
+                    method: 'POST'
+                });
+                showToast(`Version ${versionNumber} approved`, "success");
+                await loadVersionsList(ruleId);
+            } catch (err) {
+                showToast("Approval failed: " + err.message, "error");
+            }
+        }
+
+        async function deployPolicy(ruleId) {
+            try {
+                await apiRequest(`/policies/${encodeURIComponent(ruleId)}/deploy?role=ADMIN`, {
+                    method: 'POST'
+                });
+                showToast(`Policy ${ruleId} deployed successfully`, "success");
+                await loadVersionsList(ruleId);
+                await loadPolicies();
+            } catch (err) {
+                showToast("Deployment failed: " + err.message, "error");
+            }
+        }
+
+        async function rollbackToVersion(ruleId, versionNumber) {
+            if (!confirm(`Are you sure you want to rollback ${ruleId} to version ${versionNumber}?`)) return;
+
+            try {
+                await apiRequest(`/policies/${encodeURIComponent(ruleId)}/rollback/${versionNumber}`, {
+                    method: 'POST'
+                });
+                showToast(`Rolled back ${ruleId} to version ${versionNumber}`, "success");
+                await loadVersionsList(ruleId);
+                await loadPolicies();
+            } catch (err) {
+                showToast("Rollback failed: " + err.message, "error");
+            }
+        }
+
+        // POLICY EXCEPTIONS
+        async function openExceptionsModal(ruleId) {
+            currentActiveRuleId = ruleId;
+            document.getElementById("exceptionsRuleIdBadge").innerText = ruleId;
+            document.getElementById("addExceptionForm").reset();
+            openModal("exceptionsModal");
+            await loadExceptionsList(ruleId);
+        }
+
+        async function loadExceptionsList(ruleId) {
+            const tbody = document.getElementById("exceptionsTableBody");
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:#64748b;"><i data-lucide="loader" style="width:14px;height:14px;animation:spin 1s linear infinite;"></i> Loading exceptions...</td></tr>`;
+            lucide.createIcons();
+
+            try {
+                const data = await apiRequest(`/policies/${encodeURIComponent(ruleId)}/exceptions`);
+                const exceptions = data.exceptions || [];
+
+                if (exceptions.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:25px;color:#64748b;">No destination exceptions configured for ${ruleId}. Add an exemption above to whitelist specific targets.</td></tr>`;
+                    return;
+                }
+
+                let html = '';
+                exceptions.forEach(ex => {
+                    html += `
+                <tr>
+                    <td><span class="priority-pill">#${ex.exception_id}</span></td>
+                    <td><span class="rule-id-badge">${ex.exception_type}</span></td>
+                    <td><strong>${escapeHtml(ex.exception_value)}</strong></td>
+                    <td style="color:#94a3b8;font-size:10px;">${escapeHtml(ex.description || 'N/A')}</td>
+                    <td style="text-align:right;">
+                        <button class="table-btn delete-btn" onclick="deleteExceptionRule('${ruleId}', ${ex.exception_id})" title="Delete Exception">
+                            <i data-lucide="trash-2" style="width:11px;height:11px;"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+                });
+
+                tbody.innerHTML = html;
+                lucide.createIcons();
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:#f87171;">Failed to load exceptions: ${err.message}</td></tr>`;
+            }
+        }
+
+        async function handleAddExceptionSubmit(e) {
+            e.preventDefault();
+            if (!currentActiveRuleId) return;
+
+            const payload = {
+                rule_id: currentActiveRuleId,
+                exception_type: document.getElementById("exceptionType").value,
+                exception_value: document.getElementById("exceptionValue").value.trim(),
+                description: document.getElementById("exceptionDesc").value.trim()
+            };
+
+            try {
+                await apiRequest(`/policies/${encodeURIComponent(currentActiveRuleId)}/exceptions`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                showToast("Exception created successfully", "success");
+                document.getElementById("addExceptionForm").reset();
+                await loadExceptionsList(currentActiveRuleId);
+            } catch (err) {
+                showToast("Failed to add exception: " + err.message, "error");
+            }
+        }
+
+        async function deleteExceptionRule(ruleId, exceptionId) {
+            if (!confirm("Are you sure you want to remove this exemption?")) return;
+
+            try {
+                await apiRequest(`/policies/${encodeURIComponent(ruleId)}/exceptions/${exceptionId}`, {
+                    method: 'DELETE'
+                });
+                showToast("Exception deleted", "info");
+                await loadExceptionsList(ruleId);
+            } catch (err) {
+                showToast("Failed to delete exception: " + err.message, "error");
+            }
+        }
+
+        // AUDIT TRAIL MODAL (GET /audit-logs)
+        async function openAuditLogsModal() {
+            openModal("auditLogsModal");
+            const tbody = document.getElementById("auditLogsTableBody");
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#64748b;"><i data-lucide="loader" style="width:16px;height:16px;animation:spin 1s linear infinite;"></i> Loading audit events...</td></tr>`;
+            lucide.createIcons();
+
+            try {
+                const data = await apiRequest("/audit-logs");
+                const logs = data.audit_logs || [];
+
+                if (logs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#64748b;">No audit events recorded yet. Run simulations or policy evaluations to see events here.</td></tr>`;
+                    return;
+                }
+
+                let html = '';
+                logs.slice(0, 50).forEach(log => {
+                    const isBlock = log.outcome === 'BLOCK';
+                    const isAllow = log.outcome === 'ALLOW';
+                    const badgeClass = isBlock ? 'action-block' : (isAllow ? 'action-allow' : 'action-warn');
+
+                    html += `
+                <tr>
+                    <td style="color:#64748b;font-size:10px;white-space:nowrap;">
+                        ${log.event_timestamp ? new Date(log.event_timestamp).toLocaleTimeString() : 'Recent'}
+                    </td>
+                    <td><span style="font-weight:700;color:#cbd5e1;">${escapeHtml(log.actor || 'API')}</span></td>
+                    <td>${log.rule_id ? `<span class="rule-id-badge">${log.rule_id}</span>` : '<span style="color:#64748b;">N/A</span>'}</td>
+                    <td><span class="action-badge ${badgeClass}">${log.outcome}</span></td>
+                    <td><span class="channel-tag">${log.channel || 'SYSTEM'}</span></td>
+                    <td><span class="dataclass-badge dataclass-${(log.data_class || 'internal').toLowerCase()}">${log.data_class || 'General'}</span></td>
+                    <td style="color:#cbd5e1;font-size:10px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(log.destination || 'N/A')}</td>
+                    <td style="color:#94a3b8;font-size:10px;">${escapeHtml(log.explanation || '')}</td>
+                </tr>
+            `;
+                });
+
+                tbody.innerHTML = html;
+                lucide.createIcons();
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:25px;color:#f87171;">Failed to load audit logs: ${err.message}</td></tr>`;
+            }
+        }
+
+        /* ========================================================= */
+        /* ============= COMPLIANCE MODULE CONTROLLER ============== */
+        /* ========================================================= */
+
+        // Load Compliance Summary KPIs from GET /compliance/summary
+        async function loadComplianceSummary() {
+            const summaryContainer = document.getElementById("complianceSummaryBody");
+            if (!summaryContainer) return;
+
+            summaryContainer.innerHTML = `
+        <div style="padding:30px;text-align:center;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <i data-lucide="loader" style="width:24px;height:24px;animation:spin 1s linear infinite;"></i>
+            <span>Loading compliance metrics...</span>
+        </div>
+    `;
+            lucide.createIcons();
+
+            try {
+                const data = await apiRequest("/compliance/summary");
+
+                const totalFrameworks = data.total_frameworks || 0;
+                const totalControls = data.total_controls || 0;
+                const totalAssessments = data.total_assessments || 0;
+                const passedAssessments = data.passed_assessments || 0;
+                const failedAssessments = data.failed_assessments || 0;
+                const partialAssessments = data.partial_assessments || 0;
+                const notAssessed = data.not_assessed || 0;
+                const totalEvidence = data.total_evidence || 0;
+                const compliancePercentage = data.compliance_percentage != null ? data.compliance_percentage : 0;
+
+                summaryContainer.innerHTML = `
+            <div class="kpis" style="margin-bottom:16px;">
+                <div class="card kpi">
+                    <div class="kpi-top">
+                        <div class="kpi-icon">
+                            <i data-lucide="layers"></i>
+                        </div>
+                        <span class="change up">Frameworks</span>
+                    </div>
+                    <div class="kpi-value">${totalFrameworks}</div>
+                    <div class="kpi-label">Active Frameworks</div>
+                    <div class="progress"><span style="width:100%"></span></div>
+                </div>
+
+                <div class="card kpi">
+                    <div class="kpi-top">
+                        <div class="kpi-icon" style="background:rgba(59,130,246,.12);color:#60a5fa;">
+                            <i data-lucide="shield-check"></i>
+                        </div>
+                        <span class="change up">Controls</span>
+                    </div>
+                    <div class="kpi-value" style="color:#60a5fa;">${totalControls}</div>
+                    <div class="kpi-label">Configured Controls</div>
+                    <div class="progress"><span style="width:100%;background:#3b82f6;"></span></div>
+                </div>
+
+                <div class="card kpi">
+                    <div class="kpi-top">
+                        <div class="kpi-icon" style="background:rgba(34,197,94,.12);color:#4ade80;">
+                            <i data-lucide="check-circle-2"></i>
+                        </div>
+                        <span class="change ${compliancePercentage >= 70 ? 'up' : 'down'}">Score</span>
+                    </div>
+                    <div class="kpi-value" style="color:#4ade80;">${compliancePercentage}%</div>
+                    <div class="kpi-label">Compliance Rate (${passedAssessments}/${totalAssessments})</div>
+                    <div class="progress"><span style="width:${compliancePercentage}%;background:#22c55e;"></span></div>
+                </div>
+
+                <div class="card kpi">
+                    <div class="kpi-top">
+                        <div class="kpi-icon" style="background:rgba(168,85,247,.12);color:#c084fc;">
+                            <i data-lucide="file-badge"></i>
+                        </div>
+                        <span class="change up">Artifacts</span>
+                    </div>
+                    <div class="kpi-value" style="color:#c084fc;">${totalEvidence}</div>
+                    <div class="kpi-label">Evidence Artifacts</div>
+                    <div class="progress"><span style="width:100%;background:#a855f7;"></span></div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+                <div class="card" style="padding:14px;display:flex;align-items:center;gap:12px;">
+                    <div style="width:32px;height:32px;border-radius:8px;background:rgba(34,197,94,.12);color:#4ade80;display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="check" style="width:16px;height:16px;"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:18px;font-weight:800;color:#4ade80;">${passedAssessments}</div>
+                        <div style="font-size:10px;color:#72809b;">Passed Assessments</div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:14px;display:flex;align-items:center;gap:12px;">
+                    <div style="width:32px;height:32px;border-radius:8px;background:rgba(239,68,68,.12);color:#f87171;display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="x" style="width:16px;height:16px;"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:18px;font-weight:800;color:#f87171;">${failedAssessments}</div>
+                        <div style="font-size:10px;color:#72809b;">Failed Assessments</div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:14px;display:flex;align-items:center;gap:12px;">
+                    <div style="width:32px;height:32px;border-radius:8px;background:rgba(249,115,22,.12);color:#fb923c;display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="alert-circle" style="width:16px;height:16px;"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:18px;font-weight:800;color:#fb923c;">${partialAssessments}</div>
+                        <div style="font-size:10px;color:#72809b;">Partial Assessments</div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:14px;display:flex;align-items:center;gap:12px;">
+                    <div style="width:32px;height:32px;border-radius:8px;background:rgba(148,163,184,.12);color:#94a3b8;display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="minus-circle" style="width:16px;height:16px;"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:18px;font-weight:800;color:#94a3b8;">${notAssessed}</div>
+                        <div style="font-size:10px;color:#72809b;">Not Assessed</div>
+                    </div>
+                </div>
+            </div>
+        `;
+                lucide.createIcons();
+            } catch (err) {
+                console.error("Error loading compliance summary:", err);
+                summaryContainer.innerHTML = `
+            <div style="padding:24px;text-align:center;color:#f87171;font-size:11px;">
+                <i data-lucide="alert-triangle" style="width:24px;height:24px;margin-bottom:6px;"></i>
+                <div>Failed to load compliance summary: ${escapeHtml(err.message)}</div>
+                <button class="btn-secondary" onclick="loadComplianceSummary()" style="margin-top:10px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;">
+                    <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
+                    Retry Connection
+                </button>
+            </div>
+        `;
+                lucide.createIcons();
+            }
+        }
+
+        let allComplianceFrameworks = [];
+        let allComplianceControls = [];
+
+        // Load Compliance Frameworks & Controls from GET /compliance/frameworks and GET /compliance/controls
+        async function loadComplianceFrameworks() {
+            const container = document.getElementById("complianceFrameworksBody");
+            if (!container) return;
+
+            container.innerHTML = `
+        <div style="padding:30px;text-align:center;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <i data-lucide="loader" style="width:24px;height:24px;animation:spin 1s linear infinite;"></i>
+            <span>Loading frameworks & controls...</span>
+        </div>
+    `;
+            lucide.createIcons();
+
+            try {
+                const [frameworksData, controlsData] = await Promise.all([
+                    apiRequest("/compliance/frameworks"),
+                    apiRequest("/compliance/controls")
+                ]);
+
+                allComplianceFrameworks = frameworksData.frameworks || [];
+                allComplianceControls = controlsData.controls || [];
+
+                renderComplianceFrameworks();
+            } catch (err) {
+                console.error("Error loading compliance frameworks & controls:", err);
+                container.innerHTML = `
+            <div style="padding:24px;text-align:center;color:#f87171;font-size:11px;">
+                <i data-lucide="alert-triangle" style="width:24px;height:24px;margin-bottom:6px;"></i>
+                <div>Failed to load frameworks & controls: ${escapeHtml(err.message)}</div>
+                <button class="btn-secondary" onclick="loadComplianceFrameworks()" style="margin-top:10px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;">
+                    <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
+                    Retry Connection
+                </button>
+            </div>
+        `;
+                lucide.createIcons();
+            }
+        }
+
+        function renderComplianceFrameworks() {
+            const container = document.getElementById("complianceFrameworksBody");
+            if (!container) return;
+
+            if (allComplianceFrameworks.length === 0) {
+                container.innerHTML = `
+            <div style="padding:40px;text-align:center;color:#64748b;">
+                <i data-lucide="layers" style="width:36px;height:36px;margin-bottom:10px;opacity:0.4;"></i>
+                <div style="font-size:13px;font-weight:700;color:#94a3b8;">No Compliance Frameworks Found</div>
+                <div style="font-size:11px;margin-top:4px;color:#64748b;">No compliance frameworks or security controls have been configured yet.</div>
+            </div>
+        `;
+                lucide.createIcons();
+                return;
+            }
+
+            const controlsByFramework = {};
+            allComplianceControls.forEach(ctrl => {
+                const fId = ctrl.framework ? ctrl.framework.framework_id : (ctrl.framework_id || 0);
+                if (!controlsByFramework[fId]) {
+                    controlsByFramework[fId] = [];
+                }
+                controlsByFramework[fId].push(ctrl);
+            });
+
+            let html = '';
+            allComplianceFrameworks.forEach(fw => {
+                const fwControls = controlsByFramework[fw.framework_id] || [];
+                const isArchived = (fw.status || '').toUpperCase() === 'ARCHIVED';
+                const badgeStyle = isArchived
+                    ? 'background:rgba(148,163,184,.12);color:#94a3b8;border:1px solid rgba(148,163,184,.2);'
+                    : 'background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.2);';
+
+                html += `
+            <div class="card" style="margin-bottom:16px;overflow:hidden;border:1px solid #1d2945;">
+                <div style="padding:16px 20px;background:#0b1326;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d2945;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:36px;height:36px;border-radius:9px;background:rgba(59,130,246,.12);color:#60a5fa;display:flex;align-items:center;justify-content:center;">
+                            <i data-lucide="shield-check" style="width:20px;height:20px;"></i>
+                        </div>
+                        <div>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span style="font-size:15px;font-weight:800;color:#eef2ff;">${escapeHtml(fw.name)}</span>
+                                ${fw.version ? `<span style="font-size:10px;padding:2px 7px;border-radius:4px;background:#1e293b;color:#94a3b8;border:1px solid #334155;">v${escapeHtml(fw.version)}</span>` : ''}
+                                <span style="font-size:9px;padding:2px 8px;border-radius:10px;font-weight:700;${badgeStyle}">
+                                    ${escapeHtml(fw.status || 'ACTIVE')}
+                                </span>
+                            </div>
+                            <div style="font-size:11px;color:#72809b;margin-top:3px;">
+                                ${escapeHtml(fw.description || 'No description provided.')}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="font-size:11px;color:#94a3b8;background:#0e162a;padding:4px 10px;border-radius:6px;border:1px solid #1f2f52;">
+                            <strong style="color:#60a5fa;">${fwControls.length}</strong> Controls
+                        </span>
+                    </div>
+                </div>
+
+                <div style="padding:0;">
+                    ${renderControlsTable(fwControls)}
+                </div>
+            </div>
+        `;
+            });
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function renderControlsTable(controls) {
+            if (controls.length === 0) {
+                return `
+            <div style="padding:20px;text-align:center;color:#64748b;font-size:11px;">
+                No security controls associated with this framework yet.
+            </div>
+        `;
+            }
+
+            let rowsHtml = '';
+            controls.forEach(ctrl => {
+                const isActive = (ctrl.status || '').toUpperCase() === 'ACTIVE';
+                const statusBadge = isActive
+                    ? `<span class="action-badge action-allow">ACTIVE</span>`
+                    : `<span class="action-badge action-block">INACTIVE</span>`;
+
+                let policyBadge = `<span style="color:#64748b;font-size:10px;">Unlinked</span>`;
+                if (ctrl.linked_policy) {
+                    policyBadge = `<span class="rule-id-badge" title="${escapeHtml(ctrl.linked_policy.policy_name)}">${escapeHtml(ctrl.linked_policy.rule_id)}</span>`;
+                }
+
+                rowsHtml += `
+            <tr>
+                <td style="font-weight:700;color:#60a5fa;white-space:nowrap;">
+                    ${escapeHtml(ctrl.control_code)}
+                </td>
+                <td>
+                    <div style="font-weight:700;color:#e2e8f0;font-size:11px;">${escapeHtml(ctrl.control_name)}</div>
+                    ${ctrl.description ? `<div style="font-size:10px;color:#64748b;margin-top:2px;">${escapeHtml(ctrl.description)}</div>` : ''}
+                </td>
+                <td><span style="font-size:10px;color:#94a3b8;background:#0e162a;padding:2px 8px;border-radius:4px;border:1px solid #1f2f52;">${escapeHtml(ctrl.category || 'General')}</span></td>
+                <td style="font-size:11px;color:#cbd5e1;">${escapeHtml(ctrl.owner || 'N/A')}</td>
+                <td>${statusBadge}</td>
+                <td>${policyBadge}</td>
+            </tr>
+        `;
+            });
+
+            return `
+        <div class="table-responsive">
+            <table class="policy-table" style="margin:0;">
+                <thead>
+                    <tr>
+                        <th style="width:130px;">Control Code</th>
+                        <th>Control Name & Description</th>
+                        <th>Category</th>
+                        <th>Owner</th>
+                        <th>Status</th>
+                        <th>Linked Policy</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsHtml}
+                </tbody>
+            </table>
+        </div>
+    `;
+        }
+        function openComplianceAssessmentModal() {
+            const form = document.getElementById("complianceAssessmentForm");
+            const feedback = document.getElementById("complianceAssessmentFeedback");
+
+            if (form) form.reset();
+
+            if (feedback) {
+                feedback.style.display = "none";
+                feedback.textContent = "";
+            }
+
+            const modal = document.getElementById("complianceAssessmentModal");
+            if (modal) modal.style.display = "flex";
+
+            if (typeof lucide !== "undefined") {
+                lucide.createIcons();
+            }
+        }
+
+        async function submitComplianceAssessment(event) {
+            event.preventDefault();
+
+            const controlId = Number(
+                document.getElementById("assessmentControlId").value
+            );
+            const assessedBy = document.getElementById("assessmentAssessedBy").value.trim();
+            const result = document.getElementById("assessmentResult").value;
+            const scoreText = document.getElementById("assessmentScore").value;
+            const nextReviewDate = document.getElementById("assessmentNextReview").value;
+            const notes = document.getElementById("assessmentNotes").value.trim();
+            const feedback = document.getElementById("complianceAssessmentFeedback");
+            const submitButton = event.submitter;
+
+            function showFeedback(message, isError = false) {
+                if (!feedback) return;
+                feedback.textContent = message;
+                feedback.style.display = "block";
+                feedback.style.background = isError
+                    ? "rgba(239,68,68,.12)"
+                    : "rgba(34,197,94,.12)";
+                feedback.style.color = isError ? "#f87171" : "#4ade80";
+                feedback.style.border = isError
+                    ? "1px solid rgba(239,68,68,.3)"
+                    : "1px solid rgba(34,197,94,.3)";
+            }
+
+            if (!Number.isInteger(controlId) || controlId < 1) {
+                showFeedback("Enter a valid Control ID.", true);
+                return;
+            }
+
+            if (!assessedBy) {
+                showFeedback("Assessed By is required.", true);
+                return;
+            }
+
+            const score = scoreText === "" ? null : Number(scoreText);
+
+            if (score !== null && (!Number.isFinite(score) || score < 0 || score > 100)) {
+                showFeedback("Score must be between 0 and 100.", true);
+                return;
+            }
+
+            const payload = {
+                control_id: controlId,
+                assessed_by: assessedBy,
+                result: result,
+                score: score,
+                notes: notes || null,
+                next_review_date: nextReviewDate || null
+            };
+
+            try {
+                if (submitButton) submitButton.disabled = true;
+                showFeedback("Saving assessment...");
+
+                const data = await apiRequest(
+                    "/compliance/assessments?role=ADMIN",
+                    {
+                        method: "POST",
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                if (data.authorized === false || data.message && !data.assessment_id) {
+                    throw new Error(data.message || "Assessment could not be saved.");
+                }
+
+                showFeedback("Assessment saved successfully.");
+                await loadComplianceAssessments();
+                await loadComplianceAuditHistory();
+
+                setTimeout(() => {
+                    closeModal("complianceAssessmentModal");
+                }, 700);
+            } catch (err) {
+                showFeedback(err.message || "Failed to save assessment.", true);
+            } finally {
+                if (submitButton) submitButton.disabled = false;
+            }
+        }
+        let allComplianceAssessments = [];
+
+        // Load Compliance Assessments from GET /compliance/assessments
+        async function loadComplianceAssessments() {
+            const container = document.getElementById("complianceAssessmentsBody");
+            if (!container) return;
+
+            container.innerHTML = `
+        <div style="padding:30px;text-align:center;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <i data-lucide="loader" style="width:24px;height:24px;animation:spin 1s linear infinite;"></i>
+            <span>Loading compliance assessments...</span>
+        </div>
+    `;
+            lucide.createIcons();
+
+            try {
+                const data = await apiRequest("/compliance/assessments");
+                allComplianceAssessments = data.assessments || [];
+                renderComplianceAssessments();
+            } catch (err) {
+                console.error("Error loading compliance assessments:", err);
+                container.innerHTML = `
+            <div style="padding:24px;text-align:center;color:#f87171;font-size:11px;">
+                <i data-lucide="alert-triangle" style="width:24px;height:24px;margin-bottom:6px;"></i>
+                <div>Failed to load assessments: ${escapeHtml(err.message)}</div>
+                <button class="btn-secondary" onclick="loadComplianceAssessments()" style="margin-top:10px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;">
+                    <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
+                    Retry Connection
+                </button>
+            </div>
+        `;
+                lucide.createIcons();
+            }
+        }
+
+        function renderComplianceAssessments() {
+            const container = document.getElementById("complianceAssessmentsBody");
+            if (!container) return;
+
+            if (allComplianceAssessments.length === 0) {
+                container.innerHTML = `
+            <div style="padding:40px;text-align:center;color:#64748b;">
+                <i data-lucide="clipboard-check" style="width:36px;height:36px;margin-bottom:10px;opacity:0.4;"></i>
+                <div style="font-size:13px;font-weight:700;color:#94a3b8;">No Compliance Assessments Found</div>
+                <div style="font-size:11px;margin-top:4px;color:#64748b;">No control assessments or audit evaluations have been recorded yet.</div>
+            </div>
+        `;
+                lucide.createIcons();
+                return;
+            }
+
+            let rowsHtml = '';
+            allComplianceAssessments.forEach(asm => {
+                const resUpper = (asm.result || '').toUpperCase();
+                let badgeHtml = '';
+
+                if (resUpper === 'PASS') {
+                    badgeHtml = `<span class="action-badge action-allow">PASS</span>`;
+                } else if (resUpper === 'FAIL') {
+                    badgeHtml = `<span class="action-badge action-block">FAIL</span>`;
+                } else if (resUpper === 'PARTIAL') {
+                    badgeHtml = `<span class="action-badge action-warn">PARTIAL</span>`;
+                } else {
+                    badgeHtml = `<span style="padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;background:rgba(148,163,184,.12);color:#94a3b8;border:1px solid rgba(148,163,184,.2);">NOT ASSESSED</span>`;
+                }
+
+                const scoreDisplay = asm.score != null ? `<span style="font-weight:700;color:#e2e8f0;">${asm.score}%</span>` : '<span style="color:#64748b;">N/A</span>';
+                const dateDisplay = asm.assessed_at ? new Date(asm.assessed_at).toLocaleDateString() : 'N/A';
+                const nextReviewDisplay = asm.next_review_date ? new Date(asm.next_review_date).toLocaleDateString() : 'N/A';
+
+                rowsHtml += `
+            <tr>
+                <td style="color:#64748b;font-size:10px;font-weight:700;">#${asm.assessment_id}</td>
+                <td>
+                    <div style="font-weight:700;color:#60a5fa;font-size:11px;">${escapeHtml(asm.control_code || 'N/A')}</div>
+                    <div style="font-size:10px;color:#cbd5e1;margin-top:1px;">${escapeHtml(asm.control_name || '')}</div>
+                </td>
+                <td>
+                    <span style="font-size:10px;color:#94a3b8;background:#0e162a;padding:2px 8px;border-radius:4px;border:1px solid #1f2f52;">
+                        ${escapeHtml(asm.framework_name || 'N/A')}
+                    </span>
+                </td>
+                <td>${badgeHtml}</td>
+                <td>${scoreDisplay}</td>
+                <td style="font-size:11px;color:#cbd5e1;">${escapeHtml(asm.assessed_by || 'Unknown')}</td>
+                <td style="font-size:10px;color:#94a3b8;white-space:nowrap;">${dateDisplay}</td>
+                <td style="font-size:10px;color:#94a3b8;white-space:nowrap;">${nextReviewDisplay}</td>
+                <td style="font-size:10px;color:#94a3b8;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(asm.notes || '')}">
+                    ${escapeHtml(asm.notes || '-')}
+                </td>
+            </tr>
+        `;
+            });
+
+            container.innerHTML = `
+        <div class="table-responsive">
+            <table class="policy-table" style="margin:0;">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">ID</th>
+                        <th>Control Code & Name</th>
+                        <th>Framework</th>
+                        <th>Result</th>
+                        <th>Score</th>
+                        <th>Assessed By</th>
+                        <th>Date</th>
+                        <th>Next Review</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsHtml}
+                </tbody>
+            </table>
+        </div>
+    `;
+            lucide.createIcons();
+        }
+
+        let allComplianceEvidence = [];
+
+        // Load Compliance Evidence from GET /compliance/evidence
+        async function loadComplianceEvidence() {
+            const container = document.getElementById("complianceEvidenceBody");
+            if (!container) return;
+
+            container.innerHTML = `
+        <div style="padding:30px;text-align:center;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <i data-lucide="loader" style="width:24px;height:24px;animation:spin 1s linear infinite;"></i>
+            <span>Loading compliance evidence...</span>
+        </div>
+    `;
+            lucide.createIcons();
+
+            try {
+                const data = await apiRequest("/compliance/evidence");
+                allComplianceEvidence = data.evidence || [];
+                renderComplianceEvidence();
+            } catch (err) {
+                console.error("Error loading compliance evidence:", err);
+                container.innerHTML = `
+            <div style="padding:24px;text-align:center;color:#f87171;font-size:11px;">
+                <i data-lucide="alert-triangle" style="width:24px;height:24px;margin-bottom:6px;"></i>
+                <div>Failed to load evidence: ${escapeHtml(err.message)}</div>
+                <button class="btn-secondary" onclick="loadComplianceEvidence()" style="margin-top:10px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;">
+                    <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
+                    Retry Connection
+                </button>
+            </div>
+        `;
+                lucide.createIcons();
+            }
+        }
+
+        function renderComplianceEvidence() {
+            const container = document.getElementById("complianceEvidenceBody");
+            if (!container) return;
+
+            if (allComplianceEvidence.length === 0) {
+                container.innerHTML = `
+            <div style="padding:40px;text-align:center;color:#64748b;">
+                <i data-lucide="folder-check" style="width:36px;height:36px;margin-bottom:10px;opacity:0.4;"></i>
+                <div style="font-size:13px;font-weight:700;color:#94a3b8;">No Compliance Evidence Found</div>
+                <div style="font-size:11px;margin-top:4px;color:#64748b;">No evidence documents, automated logs, or audit verifications have been collected yet.</div>
+            </div>
+        `;
+                lucide.createIcons();
+                return;
+            }
+
+            let rowsHtml = '';
+            allComplianceEvidence.forEach(ev => {
+                const typeUpper = (ev.evidence_type || '').toUpperCase();
+                let typeBadge = '';
+
+                if (typeUpper === 'AUTOMATED' || typeUpper === 'POLICY_LOG') {
+                    typeBadge = `<span class="action-badge action-allow">${escapeHtml(typeUpper)}</span>`;
+                } else if (typeUpper === 'SCREENSHOT') {
+                    typeBadge = `<span style="padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;background:rgba(168,85,247,.12);color:#c084fc;border:1px solid rgba(168,85,247,.2);">${escapeHtml(typeUpper)}</span>`;
+                } else {
+                    typeBadge = `<span class="action-badge action-warn">${escapeHtml(typeUpper || 'MANUAL')}</span>`;
+                }
+
+                const resUpper = (ev.assessment_result || '').toUpperCase();
+                let asmResultBadge = '';
+                if (resUpper === 'PASS') asmResultBadge = `<span style="color:#4ade80;font-size:9px;font-weight:700;">(PASS)</span>`;
+                else if (resUpper === 'FAIL') asmResultBadge = `<span style="color:#f87171;font-size:9px;font-weight:700;">(FAIL)</span>`;
+
+                const dateDisplay = ev.collected_at ? new Date(ev.collected_at).toLocaleString() : 'N/A';
+                const auditLogRef = ev.audit_log_id ? `<span style="font-size:10px;color:#cbd5e1;background:#0e162a;padding:2px 6px;border-radius:4px;border:1px solid #1f2f52;">#${ev.audit_log_id}</span>` : '<span style="color:#64748b;">N/A</span>';
+
+                rowsHtml += `
+            <tr>
+                <td style="color:#64748b;font-size:10px;font-weight:700;">#${ev.evidence_id}</td>
+                <td>
+                    <div style="font-weight:700;color:#e2e8f0;font-size:11px;">${escapeHtml(ev.title || 'Untitled Evidence')}</div>
+                    ${ev.description ? `<div style="font-size:10px;color:#64748b;margin-top:2px;">${escapeHtml(ev.description)}</div>` : ''}
+                </td>
+                <td>${typeBadge}</td>
+                <td>
+                    <div style="font-weight:700;color:#60a5fa;font-size:11px;">${escapeHtml(ev.control_code || 'N/A')}</div>
+                    <div style="font-size:10px;color:#cbd5e1;margin-top:1px;">${escapeHtml(ev.control_name || '')}</div>
+                </td>
+                <td>
+                    <span style="font-size:10px;color:#cbd5e1;">#${ev.assessment_id}</span> ${asmResultBadge}
+                </td>
+                <td>${auditLogRef}</td>
+                <td style="font-size:11px;color:#cbd5e1;">${escapeHtml(ev.collected_by || 'Unknown')}</td>
+                <td style="font-size:10px;color:#94a3b8;white-space:nowrap;">${dateDisplay}</td>
+            </tr>
+        `;
+            });
+
+            container.innerHTML = `
+        <div class="table-responsive">
+            <table class="policy-table" style="margin:0;">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">ID</th>
+                        <th>Title & Description</th>
+                        <th>Evidence Type</th>
+                        <th>Control</th>
+                        <th>Assessment</th>
+                        <th>Audit Log</th>
+                        <th>Collected By</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsHtml}
+                </tbody>
+            </table>
+        </div>
+    `;
+            lucide.createIcons();
+        }
+
+        let allComplianceAuditHistory = [];
+
+        // Load Compliance Audit History from GET /compliance/audit-history
+        async function loadComplianceAuditHistory() {
+            const container = document.getElementById("complianceAuditHistoryBody");
+            if (!container) return;
+
+            container.innerHTML = `
+        <div style="padding:30px;text-align:center;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <i data-lucide="loader" style="width:24px;height:24px;animation:spin 1s linear infinite;"></i>
+            <span>Loading compliance audit history...</span>
+        </div>
+    `;
+            lucide.createIcons();
+
+            try {
+                const data = await apiRequest("/compliance/audit-history");
+                allComplianceAuditHistory = data.audit_history || [];
+                renderComplianceAuditHistory();
+            } catch (err) {
+                console.error("Error loading compliance audit history:", err);
+                container.innerHTML = `
+            <div style="padding:24px;text-align:center;color:#f87171;font-size:11px;">
+                <i data-lucide="alert-triangle" style="width:24px;height:24px;margin-bottom:6px;"></i>
+                <div>Failed to load audit history: ${escapeHtml(err.message)}</div>
+                <button class="btn-secondary" onclick="loadComplianceAuditHistory()" style="margin-top:10px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;">
+                    <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
+                    Retry Connection
+                </button>
+            </div>
+        `;
+                lucide.createIcons();
+            }
+        }
+
+        function renderComplianceAuditHistory() {
+            const container = document.getElementById("complianceAuditHistoryBody");
+            if (!container) return;
+
+            if (allComplianceAuditHistory.length === 0) {
+                container.innerHTML = `
+            <div style="padding:40px;text-align:center;color:#64748b;">
+                <i data-lucide="scroll-text" style="width:36px;height:36px;margin-bottom:10px;opacity:0.4;"></i>
+                <div style="font-size:13px;font-weight:700;color:#94a3b8;">No Compliance Audit History Found</div>
+                <div style="font-size:11px;margin-top:4px;color:#64748b;">No compliance administrative actions or audit trail logs have been generated yet.</div>
+            </div>
+        `;
+                lucide.createIcons();
+                return;
+            }
+
+            let rowsHtml = '';
+            allComplianceAuditHistory.forEach(item => {
+                const actionUpper = (item.action || '').toUpperCase();
+                let badgeHtml = '';
+
+                if (actionUpper.startsWith('CREATE') || actionUpper.startsWith('ADD')) {
+                    badgeHtml = `<span class="action-badge action-allow">${escapeHtml(actionUpper)}</span>`;
+                } else if (actionUpper.startsWith('UPDATE') || actionUpper.startsWith('EDIT')) {
+                    badgeHtml = `<span class="action-badge action-warn">${escapeHtml(actionUpper)}</span>`;
+                } else if (actionUpper.startsWith('DELETE') || actionUpper.startsWith('REMOVE')) {
+                    badgeHtml = `<span class="action-badge action-block">${escapeHtml(actionUpper)}</span>`;
+                } else {
+                    badgeHtml = `<span style="padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.2);">${escapeHtml(actionUpper || 'EVENT')}</span>`;
+                }
+
+                const timeDisplay = item.created_at ? new Date(item.created_at).toLocaleString() : 'N/A';
+                const targetDisplay = item.target_type
+                    ? `<span style="font-size:10px;color:#94a3b8;background:#0e162a;padding:2px 8px;border-radius:4px;border:1px solid #1f2f52;">${escapeHtml(item.target_type)}${item.target_id ? ' #' + item.target_id : ''}</span>`
+                    : '<span style="color:#64748b;">System</span>';
+
+                rowsHtml += `
+            <tr>
+                <td style="color:#64748b;font-size:10px;font-weight:700;">#${item.history_id}</td>
+                <td style="font-size:10px;color:#94a3b8;white-space:nowrap;">${timeDisplay}</td>
+                <td><span style="font-weight:700;color:#cbd5e1;">${escapeHtml(item.actor || 'API')}</span></td>
+                <td>${badgeHtml}</td>
+                <td>${targetDisplay}</td>
+                <td style="font-size:11px;color:#cbd5e1;">${escapeHtml(item.description || '')}</td>
+            </tr>
+        `;
+            });
+
+            container.innerHTML = `
+        <div class="table-responsive">
+            <table class="policy-table" style="margin:0;">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">ID</th>
+                        <th style="width:140px;">Timestamp</th>
+                        <th style="width:120px;">Actor</th>
+                        <th style="width:140px;">Action</th>
+                        <th style="width:130px;">Target Entity</th>
+                        <th>Description & Log Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsHtml}
+                </tbody>
+            </table>
+        </div>
+    `;
+            lucide.createIcons();
+        }
+
+        // TOAST SYSTEM
+        function showToast(message, type = 'info') {
+            const container = document.getElementById("toastContainer");
+            if (!container) return;
+
+            const toast = document.createElement("div");
+            toast.className = `toast ${type}`;
+
+            const iconMap = {
+                success: 'check-circle',
+                error: 'alert-triangle',
+                info: 'info'
+            };
+
+            toast.innerHTML = `
+        <i data-lucide="${iconMap[type] || 'info'}" style="width:16px;height:16px;"></i>
+        <span>${escapeHtml(message)}</span>
+    `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all .3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Utility: HTML Escaper
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Initial Backend Ping on Page Load
+        document.addEventListener("DOMContentLoaded", () => {
+            checkBackendHealth();
+        });
+
+    </script>
+
+</body>
+
+</html>
